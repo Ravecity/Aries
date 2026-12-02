@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#161616">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aries Corp – Practice account</title>
+<style>
+:root{--ink:#161616;--coal:#013F32;--lime:#E7FE25;--moss:#013F32;--paper:#FDFDFD;--red:#E23030;--muted:#a7a7a7;--line:#2e2e2e;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;overflow-x:hidden}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--paper);font:400 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+background:radial-gradient(110% 45% at 90% 0%,rgba(231,254,37,.14),transparent 62%),radial-gradient(90% 40% at 0% 8%,rgba(1,63,50,.75),transparent 60%),var(--ink)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+main{max-width:1000px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 120px}
+h2{margin:0 0 14px;font-size:1.15rem;font-weight:600;letter-spacing:-.01em}
+.up{color:var(--lime)}.dn{color:#ff6b69}
+.mut{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* top row */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.who{display:flex;align-items:center;gap:12px;font-weight:500;text-decoration:none;color:var(--paper)}
+.who small{display:block;color:var(--muted);font-size:.78rem;font-weight:400;line-height:1.2}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--lime),var(--moss));color:var(--ink);display:grid;place-items:center;font-weight:700}
+.ib{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:var(--paper);display:grid;place-items:center;cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.16)}
+/* home */
+.left{position:relative}
+.peek{position:absolute;right:-20px;top:36px;width:60px;height:104px;pointer-events:none}
+.peek b{position:absolute;right:0;height:76px;border-radius:24px 0 0 24px}
+.peek b:nth-child(1){background:var(--lime);width:60px;top:0}.peek b:nth-child(2){background:#209261;width:48px;top:14px}.peek b:nth-child(3){background:var(--paper);width:36px;top:28px}
+.lbl{margin-top:30px;color:#d0d0d0;font-size:.95rem}
+.amt{font-size:clamp(2.7rem,12vw,3.7rem);font-weight:600;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+.amt small{font-size:.5em;color:var(--muted);font-weight:500;margin-left:4px;letter-spacing:0}
+#pl{color:#d0d0d0;font-size:.92rem;min-height:1.4em}
+.pills{display:flex;gap:10px;margin:18px 0 24px}
+.pill{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;height:46px;font:500 .95rem var(--sans);cursor:pointer}
+.pill.w{background:var(--paper);color:var(--ink);padding:0 22px 0 7px}
+.pill.d{background:rgba(255,255,255,.1);color:var(--paper);padding:0 24px}.pill.d:hover{background:rgba(255,255,255,.18)}
+.pill .dot{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center}
+.pill,.ib{text-decoration:none}
+.pill .dot svg{width:16px;height:16px}
+.cc{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:18px 20px}
+.cc .s,.s{display:block;color:#c4c4c4;font-size:.82rem}
+.cc b{display:block;font-size:1.55rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.stk{display:flex;flex:none}
+.stk i{width:38px;height:38px;border-radius:50%;margin-left:-10px;border:2px solid #232323;display:grid;place-items:center;font:700 .58rem var(--sans);font-style:normal}
+.stk i:first-child{margin-left:0}
+#feed{margin:12px 4px 0}
+/* sheet */
+.sheet{background:var(--paper);color:var(--ink);margin:26px -8px 0;border-radius:30px;padding:12px 20px 26px;min-height:46vh}
+.grab{display:block;width:40px;height:4px;border-radius:2px;background:#d2d2d2;margin:0 auto 14px}
+.sheet h2{text-align:center;font-size:1rem;margin-bottom:6px}
+.sheet h3{font-size:.95rem;font-weight:600;margin:28px 0 8px}
+.sheet .up{color:var(--moss)}.sheet .dn{color:#C42727}.sheet .mut{color:#666}
+.sheet th{color:#666}.sheet td{border-top-color:#e6e6e6}.sheet th,.sheet td{border-top:0}.sheet td{border-top:1px solid #e6e6e6}
+.list{list-style:none;margin:0;padding:0}
+.row5{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:12px 6px;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:16px;min-height:64px}
+.row5:hover{background:#efefef}
+.ci{position:relative;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;font:700 .66rem var(--sans);flex:none}
+.ci i{position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;border:2px solid var(--paper);background:#209261}
+.ci i.neg{background:var(--red)}
+.nm{flex:1;font-weight:500;min-width:0}
+.nm em,.pr em{display:block;font-style:normal;font-size:.8rem;color:#666;font-weight:400}
+.pr{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pr em.up,.pr em.dn{font-weight:500}
+/* generic */
+.btn{font:500 .95rem var(--sans);border-radius:999px;padding:11px 22px;background:var(--lime);color:var(--ink);border:0;cursor:pointer;min-height:44px}
+.btn:hover{background:#F2FF70}.btn.ghost{background:transparent;color:var(--paper);border:1px solid #444}.btn.sm{padding:7px 16px;min-height:36px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.card{background:rgba(1,63,50,.55);border-radius:26px;padding:22px;margin-top:26px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 8px;white-space:nowrap}
+th{font-weight:400;color:var(--muted)}td{border-top:1px solid var(--line)}
+
+.chat:empty{display:none}.chat{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.b{padding:11px 16px;border-radius:18px;max-width:85%}
+.bot{background:rgba(231,254,37,.12);border:1px solid rgba(231,254,37,.3);align-self:flex-start}.me{background:#3a3a3a;align-self:flex-end}
+label{display:block;margin:0 0 14px;font-size:.92rem}
+input,select,textarea{display:block;width:100%;margin-top:6px;background:var(--ink);color:var(--paper);border:1px solid #444;border-radius:12px;padding:12px;font:inherit}
+dialog{background:var(--coal);color:var(--paper);border:1px solid #444;border-radius:26px;padding:24px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+#tm{color:#C42727;min-height:1.4em;margin:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:.82rem}
+footer a,.back{color:var(--paper)}
+.tut{max-width:760px;margin:0 auto}
+.th{font-size:clamp(1.9rem,6.4vw,2.9rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:22px 0 12px;max-width:16ch}
+.ts{color:#d0d0d0;max-width:52ch;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.st{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px 18px}
+.st b{display:block;font-size:1.5rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+.al{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:12px;padding:7px 0;font-size:.92rem;font-variant-numeric:tabular-nums}
+.al span:last-child{text-align:right;color:var(--muted)}
+.al i{height:10px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.al i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--lime);border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--paper);border-radius:999px;padding:8px 14px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--lime)}
+textarea{resize:vertical}
+.ph{display:flex;align-items:center;gap:16px;margin-top:18px}
+.ph b{display:block;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.av.big{width:72px;height:72px;font-size:1.5rem;flex:none}
+.tg{display:inline-block;background:var(--lime);color:var(--ink);border-radius:999px;font-size:.75rem;padding:3px 12px;font-weight:500;margin-top:8px}
+.chk{display:flex;align-items:center;gap:10px}
+input[type=checkbox],input[type=radio]{display:inline-block;width:22px;height:22px;margin:0;accent-color:var(--lime);flex:none}
+dialog{max-height:92dvh;overflow-y:auto}
+fieldset.meth{border:0;padding:0;margin:4px 0 14px}
+fieldset.meth legend{font-size:.92rem;padding:0;margin-bottom:8px}
+.mopt{display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;margin:0 0 8px;cursor:pointer;min-height:56px}
+.mopt:has(input:checked){border-color:var(--lime);background:rgba(231,254,37,.08)}
+.mopt b{display:block;font-weight:600}.mopt small{color:var(--muted)}
+.ctile{margin:4px 0 10px;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,var(--lime),#9fbf12);color:var(--ink);font-size:.8rem;font-weight:600;letter-spacing:.04em}
+.ctile b{display:block;font-size:1.05rem;letter-spacing:.14em;margin:6px 0 2px}
+.links{list-style:none;margin:0;padding:0}
+.links a{display:flex;justify-content:space-between;gap:12px;padding:14px 4px;color:var(--paper);text-decoration:none;border-top:1px solid var(--line);min-height:48px;align-items:center}
+.links li:first-child a{border-top:0}
+.links a:hover{color:var(--lime)}
+.links span{color:var(--muted);font-size:.9rem}
+.lblrow{display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+.lblrow .lbl{margin:0}.lbl b{font-weight:700;margin-left:6px}
+.ib.sm{width:40px;height:40px}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between}
+.sheet .sh h2{text-align:left;margin:0;font-size:1.15rem}
+.sheet .ib{background:#ececec;color:#444;width:40px;height:40px}.sheet .ib:disabled{opacity:.5}
+.sheet label{font-weight:500;color:#333}
+.sheet input,.sheet select{background:#fff;color:var(--ink);border:1px solid #cfcfcf}
+.sheet .btn.ghost{color:var(--ink);border-color:#bbb}
+.leg{display:flex;gap:18px;font-size:.85rem;color:#555;margin:4px 0 8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+svg.ch{width:100%;height:auto;max-width:600px;display:block}
+.tabs{display:flex;gap:22px;border-bottom:1px solid #e0e0e0;margin-top:30px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 2px;font:500 .95rem var(--sans);color:#666;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--moss)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 0}
+.empty svg{width:40px;height:40px;color:var(--moss);margin-bottom:4px}.empty b{font-size:1.05rem}.empty span{color:#666}.empty .btn{margin-top:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 16px}
+.seg button{border:1px solid #d0d0d0;background:#fff;border-radius:14px;padding:13px;font:500 1rem var(--sans);cursor:pointer;color:var(--ink);min-height:48px}
+.seg button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.sum{margin:14px 0 0;padding:0}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;color:#555}
+.sum dt,.sum dd{margin:0}.sum dd{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum .tot{border-top:1px solid #e0e0e0;margin-top:4px;padding-top:14px;color:var(--ink);font-weight:600}.sum .tot dd{font-weight:700}
+.fundrow{display:flex;gap:10px;margin-top:12px}
+.fbtn{flex:1;min-height:46px;border-radius:999px;border:1px solid rgba(231,254,37,.5);background:transparent;color:var(--lime);font:500 .95rem var(--sans);cursor:pointer}
+.fbtn:hover{background:rgba(231,254,37,.12)}
+#fm{color:#ff6b69;min-height:1.4em;margin:8px 0}
+.btn.wide{width:100%}.center{text-align:center}
+#tm.good{color:var(--moss)}
+/* floating nav */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:4px;padding:8px;border-radius:999px;background:rgba(1,63,50,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+nav a{width:62px;height:50px;border-radius:999px;display:grid;place-items:center;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--paper)}
+nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);color:var(--ink)}
+@media(min-width:900px){
+ .home{display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:44px;align-items:start;margin-top:8px}
+ .sheet{margin:0}.peek{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .6s cubic-bezier(.2,.7,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(24px)}}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <a class="who" href="#profile" aria-label="Your profile"><span class="av" id="uA" aria-hidden="true">JD</span><span><span id="uN">John Doe</span><small>Practice account · play money</small></span></a>
+  <a class="ib" href="#history" aria-label="Transaction history" title="Transaction history"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v14M7 4L3 8M7 4l4 4M17 20V6M17 20l-4-4M17 20l4-4"/></svg></a>
+</div>
+
+<section id="portfolio">
+ <div class="home">
+  <div class="left">
+   <span class="peek" aria-hidden="true"><b></b><b></b><b></b></span>
+   <div class="lblrow"><div class="lbl">Total simulated value <b>USD</b></div><button class="ib sm" id="eye" aria-pressed="false" aria-label="Hide balance"></button></div>
+   <div class="amt" id="tot">$ 0<small>.99</small></div>
+   <div id="pl"></div>
+   <div class="pills">
+     <button class="pill w" data-side="buy" aria-label="Buy a coin"><span class="dot"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Buy</button>
+     <button class="pill d" data-side="sell" aria-label="Sell a coin">Sell</button>
+     <a class="pill d" href="#tutor" aria-label="Ask the AI tutor">AI</a>
+   </div>
+   <div class="cc">
+     <div><span class="s">Coins at live prices</span><b id="coins">$0.00</b><span class="s">Available play cash <span id="cash"></span></span></div>
+     <div class="stk" aria-hidden="true"><i style="background:var(--lime);color:var(--ink)">BTC</i><i style="background:var(--paper);color:var(--ink)">ETH</i><i style="background:var(--moss);color:var(--paper)">BNB</i><i style="background:#2b2b2b;color:var(--lime)">SOL</i><i style="background:#161616;color:var(--paper)">+2</i></div>
+   </div>
+   <div class="fundrow"><button class="fbtn" id="fAdd" aria-label="Add play funds">+ Add funds</button><button class="fbtn" id="fWd" aria-label="Withdraw play funds">− Withdraw</button></div>
+   <p class="s" id="feed"></p>
+  </div>
+  <div class="sheet">
+   <i class="grab"></i>
+   <div class="sh"><h2>Market watch</h2><button class="ib" id="rf" aria-label="Refresh prices" title="Refresh prices"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18.5 2v4h-4M5.5 22v-4h4"/></svg></button></div>
+   <p class="mut" id="mwn">Live market · USD · refreshed every minute</p>
+   <ul class="list" id="list"></ul>
+
+   <h3>Last 30 days</h3><div id="chart"></div>
+
+   <div class="tabs" role="tablist" aria-label="Holdings and trades"><button class="tab" role="tab" aria-selected="true" data-t="hold">My holdings</button><button class="tab" role="tab" aria-selected="false" data-t="trades">Recent trades</button></div>
+   <div id="tab-hold" role="tabpanel"><div class="tw" id="hold"></div></div>
+   <div id="tab-trades" role="tabpanel" hidden><div class="tw" id="trades"></div></div>
+
+   <h3 id="tp">Practice trade</h3>
+   <div class="seg"><button id="sB" aria-pressed="true">+ Buy</button><button id="sS" aria-pressed="false">− Sell</button></div>
+   <label>Coin<select id="tc"></select></label>
+   <label>Quantity<input id="tqy" type="number" min="0" step="any" inputmode="decimal"></label>
+   <dl class="sum">
+     <div><dt>Current price</dt><dd id="tpr">–</dd></div>
+     <div><dt>Play cash available</dt><dd id="tca">–</dd></div>
+     <div><dt id="tfl">Practice fee</dt><dd id="tfe">$0.00</dd></div>
+     <div class="tot"><dt id="tl">Estimated cost</dt><dd id="te">$0.00</dd></div>
+   </dl>
+   <p id="tm" role="alert"></p>
+   <button class="btn wide" id="tgo" disabled>Buy</button>
+   <p class="mut center" id="tfoot"></p>
+  </div>
+ </div>
+</section>
+
+<section id="history" hidden>
+  <div class="card"><a class="back" href="#portfolio">← Back to portfolio</a>
+  <h2 style="margin-top:14px">Transaction history</h2><div class="tw" id="hh"></div></div>
+</section>
+
+<section id="markets" hidden>
+  <div class="card"><h2>Markets</h2><div class="tw" id="mk"></div>
+  <p class="mut">Prices from CoinGecko, refreshed every minute and possibly delayed. Crypto trades 24/7, so there are no market hours.</p></div>
+</section>
+
+<section id="tutor" hidden>
+ <div class="tut">
+  <h1 class="th">Learn from your practice portfolio</h1>
+  <p class="ts">Aries reads your practice account and explains what is going on. It teaches, and never tells you what to buy or sell.</p>
+  <div class="stats">
+    <div class="st"><span class="s">Practice value</span><b id="tv">–</b></div>
+    <div class="st"><span class="s">Gain / loss</span><b id="tg">–</b></div>
+  </div>
+  <div class="card"><h2>What Aries sees</h2><div id="seen"></div></div>
+  <div class="card"><h2>Ask Aries</h2>
+   <div class="chat" id="chat" aria-live="polite"></div>
+   <label for="q" class="sr">Your question</label>
+   <textarea id="q" rows="2" placeholder="e.g. What does it mean that most of my value is in one coin?"></textarea>
+   <div class="chips" id="chips"></div>
+   <div class="row"><button class="btn" id="ask">Ask Aries</button><button class="btn ghost" id="exp">Explain my portfolio</button><button class="btn ghost" id="clr">Clear chat</button></div>
+   <p class="mut">Educational only. Not financial advice. No real money is held or moved.</p>
+  </div>
+ </div>
+</section>
+
+<section id="profile" hidden>
+ <div class="tut">
+  <div class="ph"><span class="av big" id="pA" aria-hidden="true">JD</span><div><b id="pN">John Doe</b><span class="s" id="pE">No email added</span><span class="tg">Practice account · play money</span></div></div>
+
+  <div class="card"><h2>Account</h2>
+   <p class="mut" id="acs" style="margin:0 0 14px"></p>
+   <a class="btn" id="acl" href="login.html">Log in or create an account</a>
+   <button class="btn ghost" id="aco" hidden>Sign out</button>
+  </div>
+
+  <div class="card"><h2>Your details</h2>
+   <label>Display name<input id="fn" maxlength="60" autocomplete="name"></label>
+   <label>Email for contact (optional)<input id="fe" type="email" autocomplete="email" placeholder="you@example.com"></label>
+   <label class="chk"><input id="fa" type="checkbox"> I confirm I am 18 or older</label>
+   <button class="btn" id="ps">Save details</button>
+   <p class="mut" id="pm" role="status"></p>
+   <p class="mut">We never ask for ID, a passport, an address or payment details. Your details stay in this browser in this demo.</p>
+  </div>
+
+  <div class="card"><h2>Legal</h2>
+   <ul class="links">
+    <li><a href="legal.html#terms">Terms of use<span>›</span></a></li>
+    <li><a href="legal.html#privacy">Privacy notice<span>›</span></a></li>
+    <li><a href="legal.html#risk">Risk disclosure and practice-money notice<span>›</span></a></li>
+    <li><a href="legal.html#ai">AI tutor disclaimer<span>›</span></a></li>
+    <li><a href="legal.html#use">Acceptable use and age limit<span>›</span></a></li>
+    <li><a href="legal.html#contact">Contact and complaints<span>›</span></a></li>
+   </ul>
+  </div>
+
+  <div class="card"><h2>About Aries Corp</h2>
+   <ul class="links">
+    <li><a href="index.html">Home page<span>›</span></a></li>
+    <li><a href="index.html#how">How it works<span>›</span></a></li>
+    <li><a href="index.html#faq">Common questions<span>›</span></a></li>
+    <li><a href="legal.html">All legal documents<span>›</span></a></li>
+   </ul>
+  </div>
+
+  <div class="card"><h2>Contact</h2>
+   <ul class="links">
+    <li><a href="mailto:support@ariescorp.example">Email support<span>support@ariescorp.example</span></a></li>
+    <li><a href="mailto:support@ariescorp.example?subject=Complaint">Make a complaint<span>›</span></a></li>
+    <li><a href="mailto:support@ariescorp.example?subject=Report%20a%20problem">Report a problem<span>›</span></a></li>
+   </ul>
+  </div>
+
+  <div class="card"><h2>Practice settings</h2>
+   <label>Simulated trading fee (%)<input id="sf" type="number" min="0" max="5" step="0.1"></label>
+   <label>Starting balance in play dollars (used when you reset)<input id="sb" type="number" min="0.01" step="0.01"></label>
+   <div class="row"><button class="btn" id="sv">Save settings</button><button class="btn ghost" id="rs">Reset practice account</button></div>
+   <p class="mut" id="sm" role="status"></p>
+  </div>
+
+  <div class="card"><h2>Your data</h2>
+   <p class="mut" style="margin:0 0 14px">Your practice account, trades, tutor chat and details are stored only in this browser.</p>
+   <div class="row"><button class="btn ghost" id="dx">Download my data</button><button class="btn ghost" id="dd">Delete my data</button></div>
+   <p class="mut" id="dm" role="status"></p>
+  </div>
+ </div>
+</section>
+
+<footer><span id="sbn"></span> All money here is virtual. This is a practice tool, not a real exchange, and nothing is financial advice. Practice results do not predict real results. <a href="legal.html#risk">Risk disclosure</a> · <a href="legal.html#terms">Terms</a> · <a href="legal.html#privacy">Privacy</a> · <a href="legal.html#ai">AI tutor disclaimer</a> · <a href="index.html">Home</a></footer>
+</main>
+
+<dialog id="fd" aria-labelledby="fh">
+  <h2 id="fh">Add play funds</h2>
+  <p class="mut" style="margin:0 0 14px">Play money only. No real money moves, and no bank or wallet details are needed.</p>
+  <label for="fa"><span id="fal">1. Choose an amount (play dollars)</span><input id="fa" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+  <div class="chips" id="fchips"><button class="chip" data-v="1">$1</button><button class="chip" data-v="10">$10</button><button class="chip" data-v="100">$100</button><button class="chip" data-v="1000">$1,000</button></div>
+  <div class="row" style="margin-bottom:10px"><button class="chip" id="fmax" hidden>Withdraw all available cash</button></div>
+  <fieldset class="meth" id="fmeth">
+    <legend>2. Choose a method</legend>
+    <label class="mopt"><input type="radio" name="fmethod" value="card" checked><span><b>Card</b><small>Simulated practice card. No card details needed.</small></span></label>
+    <label class="mopt"><input type="radio" name="fmethod" value="token"><span><b>Token</b><small>Simulated crypto deposit at live prices.</small></span></label>
+    <div id="fcard" class="ctile" aria-hidden="true">ARIES PRACTICE CARD<b>•••• •••• •••• 0000</b>PLAY MONEY ONLY</div>
+    <div id="ftok" hidden><label for="ftk">Token<select id="ftk"></select></label></div>
+  </fieldset>
+  <p class="mut" id="fq" aria-live="polite"></p>
+  <p id="fm" role="alert"></p>
+  <div class="row"><button class="btn" id="fgo">Add funds</button><button class="btn ghost" id="fx">Cancel</button></div>
+</dialog>
+
+<nav aria-label="Main">
+  <a href="#portfolio" aria-label="Portfolio" title="Portfolio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+  <a href="#markets" aria-label="Markets" title="Markets"><svg class="i" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg></a>
+  <a href="#tutor" aria-label="AI Tutor" title="AI Tutor"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg></a>
+  <a href="#profile" aria-label="Profile" title="Profile"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></a>
+</nav>
+
+<script>
+const COINS=[["bitcoin","BTC","Bitcoin"],["ethereum","ETH","Ethereum"],["binancecoin","BNB","BNB"],["solana","SOL","Solana"],["ripple","XRP","XRP"],["usd-coin","USDC","USD Coin (stablecoin)"]];
+const TOP=["bitcoin","ethereum","binancecoin","solana","ripple"];
+const $=s=>document.querySelector(s),KEY="aries.v1";
+const fresh=(b,f)=>({start:b,fee:f,cash:b,flow:0,funds:[],hold:{},trades:[],snaps:[],chat:[]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY));if(!S||S.cash==null)throw 0}catch(e){S=fresh(0.99,1.5)}
+S.profile=S.profile||{name:"John Doe",email:"",age:false};S.funds=S.funds||[];S.flow=S.flow||0;
+const SESS=()=>{try{return JSON.parse(localStorage.getItem("aries.session"))}catch(e){return null}};
+{const se=SESS();if(se&&se.email&&!S.profile.email){S.profile.email=String(se.email).slice(0,120);if(S.profile.name==="John Doe"&&se.name)S.profile.name=String(se.name).slice(0,60)}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let P={},CH={},live=0;
+const fm=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const big=n=>{const[a,c]=Math.abs(n).toFixed(2).split(".");return"$ "+(+a).toLocaleString("en-US")+"<small>."+c+"</small>"};
+const fp=n=>n==null?"–":n<10?"$"+n.toFixed(4):fm(n);
+const pc=n=>n==null?"–":(n>=0?"▲ ":"▼ ")+Math.abs(n).toFixed(2)+"%";
+const cl=n=>n>=0?"up":"dn";
+const name=id=>COINS.find(c=>c[0]===id);
+const EON='<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EOFF='<svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A16.6 16.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>';
+const WALLET='<svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/></svg>';
+const HIST='<svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2"/></svg>';
+const EMPTY=(i,t,x,b)=>`<div class="empty">${i}<b>${t}</b><span>${x}</span>${b}</div>`;
+const ok=()=>Date.now()-live<3e5;
+const coinsVal=()=>Object.entries(S.hold).reduce((a,[id,h])=>a+h.qty*(P[id]??h.avg),0);
+const base=()=>S.start+(S.flow||0);
+const val=()=>S.cash+coinsVal();
+function snap(){const t=Date.now(),l=S.snaps[S.snaps.length-1];if(!l||t-l.t>36e5)S.snaps.push({t,v:val(),c:coinsVal()});else{l.v=val();l.c=coinsVal()}S.snaps=S.snaps.filter(s=>t-s.t<2592e6);save()}
+
+async function feed(){
+  const rf=$("#rf");rf.disabled=true;
+  try{const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids="+COINS.map(c=>c[0]).join(",")+"&vs_currencies=usd&include_24hr_change=true");
+    if(!r.ok)throw 0;const d=await r.json();
+    COINS.forEach(c=>{if(d[c[0]]){P[c[0]]=d[c[0]].usd;CH[c[0]]=d[c[0]].usd_24h_change}});live=Date.now();snap();
+  }catch(e){}
+  rf.disabled=false;render();
+}
+
+function chart(){
+  const a=S.snaps;if(a.length<2)return'<p class="mut">Your chart builds as you use the app. Come back later to see it grow.</p>';
+  const W=340,H=200,L=54,R=8,T=8,B=26,iw=W-L-R,ih=H-T-B;
+  const vs=a.map(s=>s.v),cs=a.map(s=>s.c||0);
+  let mn=Math.min(...vs,...cs),mx=Math.max(...vs,...cs);if(mx-mn<1e-9){mx+=Math.abs(mx)*.01||.01;mn-=Math.abs(mn)*.01}
+  const t0=a[0].t,sp=(a[a.length-1].t-t0)||1,X=t=>L+(t-t0)/sp*iw,Y=v=>T+ih-(v-mn)/(mx-mn)*ih;
+  const fy=v=>mx-mn<1?"$"+v.toFixed(3):fm(v);
+  const line=k=>a.map(s=>X(s.t).toFixed(1)+","+Y(k==="v"?s.v:(s.c||0)).toFixed(1)).join(" ");
+  const grid=[0,1,2,3].map(i=>{const v=mn+(mx-mn)*i/3,y=Y(v);return`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e4e4e4"/><text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#666">${fy(v)}</text>`}).join("");
+  const dt=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  const xl=[[a[0].t,"start"],[t0+sp/2,"middle"],[a[a.length-1].t,"end"]].map(([t,an])=>`<text x="${X(t).toFixed(1)}" y="${H-6}" text-anchor="${an}" font-size="10" fill="#666">${dt(t)}</text>`).join("");
+  const area=X(a[0].t).toFixed(1)+","+(T+ih)+" "+line("v")+" "+X(a[a.length-1].t).toFixed(1)+","+(T+ih);
+  return`<div class="leg"><span><i style="background:#013F32"></i>Total value</span><span><i style="background:#161616"></i>Coin holdings</span></div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Total value and coin holdings over the last 30 days">${grid}<polygon points="${area}" fill="rgba(231,254,37,.38)"/><polyline fill="none" stroke="#013F32" stroke-width="2.5" stroke-linejoin="round" points="${line("v")}"/><polyline fill="none" stroke="#161616" stroke-width="2" stroke-dasharray="4 3" points="${line("c")}"/>${xl}</svg>`;
+}
+
+function render(){
+  const t=val(),pl=Math.abs(t-base())<1e-9?0:t-base();
+  const hd=!!S.hide,mk=x=>hd?"••••":x;
+  $("#tot").innerHTML=hd?"$ ••••••":big(t);$("#cash").textContent=mk(fm(S.cash));$("#coins").textContent=mk(fm(coinsVal()));
+  const eye=$("#eye");eye.setAttribute("aria-pressed",hd);eye.setAttribute("aria-label",hd?"Show balance":"Hide balance");eye.innerHTML=hd?EOFF:EON;
+  $("#sbn").textContent=`Starting balance: ${fm(S.start)} in play money. Educational simulator: all funds are virtual and can never be cashed out.`;
+  $("#mwn").textContent=ok()?"Live market · USD · updated "+new Date(live).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · refreshed every minute":"Price feed unavailable. Showing the last prices available.";
+  $("#pl").innerHTML=hd?"Return hidden":`<span class="${cl(pl)}">${pl>=0?"▲":"▼"} ${fm(Math.abs(pl))} (${base()>=0.005?(pl/base()*100).toFixed(2):"0.00"}%)</span> ${S.flow?"on "+fm(base())+" of play funds":"since you started with "+fm(S.start)}`;
+  $("#feed").textContent=ok()?"Live prices connected.":"Price feed unavailable. Trading is paused until live prices load.";$("#feed").style.color=ok()?"":"#FE9F05";
+  $("#list").innerHTML=TOP.map(id=>{const c=name(id),g=CH[id],h=S.hold[id];
+    return`<li><button class="row5" data-coin="${id}" aria-label="Trade ${c[2]}"><span class="ci">${c[1]}<i class="${g<0?"neg":""}"></i></span><span class="nm">${c[2]}<em>${h?h.qty+" "+c[1]+" held":c[1]}</em></span><span class="pr">${fp(P[id])}<em class="${cl(g||0)}">${pc(g)}</em></span></button></li>`}).join("");
+  $("#chart").innerHTML=chart();
+  const hs=Object.entries(S.hold);
+  $("#hold").innerHTML=hs.length?`<table><tr><th>Coin</th><th>Quantity</th><th>Avg cost</th><th>Price</th><th>Value</th><th>Gain/loss</th></tr>`+hs.map(([id,h])=>{const p=P[id]??h.avg,g=(p-h.avg)*h.qty;return`<tr><td>${name(id)[2]}</td><td>${h.qty}</td><td>${fp(h.avg)}</td><td>${fp(p)}</td><td>${fm(h.qty*p)}</td><td class="${cl(g)}">${g>=0?"▲":"▼"} ${fm(Math.abs(g))}</td></tr>`}).join("")+"</table>":EMPTY(WALLET,"A fresh start","No coins in your practice portfolio yet.",'<button class="btn ghost sm" data-side="buy">+ First practice buy</button>');
+  $("#trades").innerHTML=S.trades.length?`<table><tr><th>When</th><th>Action</th><th>Coin</th><th>Quantity</th><th>Price</th><th>Fee</th></tr>`+S.trades.slice(-10).reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</td><td>${x.side==="buy"?"Bought":"Sold"}</td><td>${name(x.id)[1]}</td><td>${x.qty}</td><td>${fp(x.p)}</td><td>${fm(x.fee)}</td></tr>`).join("")+"</table>":EMPTY(HIST,"No trades yet","Your practice trades will show here.","");
+  seen();tq();
+  const rows=[...S.trades.map(x=>({t:x.t,k:1,x})),...S.funds.map(x=>({t:x.t,k:0,x}))].sort((a,b)=>b.t-a.t),dt=t=>new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+  $("#hh").innerHTML=rows.length?`<table><tr><th>When</th><th>Action</th><th>Coin</th><th>Quantity</th><th>Price</th><th>Fee</th><th>Total</th></tr>`+rows.map(({k,x})=>k?`<tr><td>${dt(x.t)}</td><td>${x.side==="buy"?"Bought":"Sold"}</td><td>${name(x.id)[1]}</td><td>${x.qty}</td><td>${fp(x.p)}</td><td>${fm(x.fee)}</td><td class="${x.side==="buy"?"dn":"up"}">${x.side==="buy"?"−":"+"}${fm(x.qty*x.p+(x.side==="buy"?x.fee:-x.fee))}</td></tr>`:`<tr><td>${dt(x.t)}</td><td>${x.type==="add"?"Added play funds"+(x.method==="token"?" (token: "+String(x.token||"").replace(/[^\w]/g,"")+")":x.method==="card"?" (card)":""):"Withdrew play funds"}</td><td>–</td><td>–</td><td>–</td><td>${fm(0)}</td><td class="${x.type==="add"?"up":"dn"}">${x.type==="add"?"+":"−"}${fm(x.amt)}</td></tr>`).join("")+`</table><p class="mut">${rows.length} transactions. Total simulated fees paid: ${fm(S.trades.reduce((a,x)=>a+x.fee,0))}.</p>`:'<p class="mut">No transactions yet. Your practice activity will appear here.</p>';
+  $("#mk").innerHTML=`<table><tr><th>Coin</th><th>Price</th><th>24h change</th><th></th></tr>`+COINS.map(c=>`<tr><td>${c[2]} (${c[1]})</td><td>${fp(P[c[0]])}</td><td class="${cl(CH[c[0]]||0)}">${pc(CH[c[0]])}</td><td><button class="btn sm" data-coin="${c[0]}" aria-label="Buy ${c[2]}">Buy</button></td></tr>`).join("")+"</table>";
+}
+
+function seen(){
+  const t=val(),pl=Math.abs(t-base())<1e-9?0:t-base();
+  $("#tv").textContent=fm(t);$("#tg").innerHTML=`<span class="${cl(pl)}">${pl>=0?"▲":"▼"} ${fm(Math.abs(pl))}</span>`;
+  const rows=[["Cash",S.cash],...Object.entries(S.hold).map(([id,h])=>[name(id)[1],h.qty*(P[id]??h.avg)])].filter(r=>r[1]>0);
+  $("#seen").innerHTML=rows.map(r=>{const p=t>0?r[1]/t*100:0;return`<div class="al"><span>${r[0]}</span><i style="--w:${p.toFixed(1)}%"></i><span>${p.toFixed(0)}%</span></div>`}).join("")||'<p class="mut">Nothing to show yet.</p>';
+}
+
+/* Trading */
+let SIDE="buy";
+const fs=n=>n>0&&n<0.01?"$"+n.toFixed(4):fm(n);
+$("#tc").innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("");
+function setSide(b){SIDE=b?"buy":"sell";$("#sB").setAttribute("aria-pressed",b);$("#sS").setAttribute("aria-pressed",!b);tq()}
+function tq(){
+  const id=$("#tc").value,p=P[id],q=parseFloat($("#tqy").value)||0,v=q*(p||0),f=v*S.fee/100,buy=SIDE==="buy";
+  $("#tpr").textContent=p?fp(p):"Unavailable";$("#tca").textContent=fm(S.cash);
+  $("#tfl").textContent=`Practice fee (${S.fee}%)`;$("#tfe").textContent=fs(f);
+  $("#tl").textContent=buy?"Estimated cost":"Estimated proceeds";$("#te").textContent=fm(buy?v+f:Math.max(v-f,0));
+  $("#tgo").textContent=(buy?"Buy ":"Sell ")+name(id)[1];$("#tgo").disabled=!(ok()&&p&&q>0);
+  $("#tqy").placeholder=p?"e.g. "+(0.25/p).toPrecision(2):"0.00";
+  $("#tfoot").textContent=ok()?`Live price · ${S.fee}% practice fee · Play money only`:"Price feed unavailable. Trading is paused.";
+}
+function openTrade(side,coin){
+  setSide(side!=="sell");if(coin){$("#tc").value=coin;tq()}
+  location.hash="#portfolio";route();
+  setTimeout(()=>{$("#tp").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});$("#tqy").focus({preventScroll:true})},60);
+}
+function place(){
+  const id=$("#tc").value,buy=SIDE==="buy",p=P[id],m=$("#tm"),now=Date.now(),sym=name(id)[1];
+  m.className="";
+  const q=Math.floor((parseFloat($("#tqy").value)||0)*1e8)/1e8;
+  if(!ok()||!p)return m.textContent="Live prices are unavailable, so trading is paused.";
+  if(!(q>0))return m.textContent="Enter a quantity greater than zero.";
+  if(S.trades.filter(x=>now-x.t<6e4).length>=5)return m.textContent="You can place up to 5 trades a minute. Wait a moment and try again.";
+  const v=q*p,f=v*S.fee/100,h=S.hold[id];
+  if(buy){
+    if(v+f>S.cash+1e-9)return m.textContent=`Not enough play cash. This buy needs ${fm(v+f)} including the fee, and you have ${fm(S.cash)}.`;
+    S.cash-=v+f;const o=h||{qty:0,avg:0};S.hold[id]={qty:+(o.qty+q).toFixed(8),avg:(o.qty*o.avg+q*p)/(o.qty+q)};
+  }else{
+    if(!h||q>h.qty+1e-9)return m.textContent=`You only hold ${h?h.qty:0} ${sym}. Choose a smaller quantity.`;
+    S.cash+=v-f;h.qty=+(h.qty-q).toFixed(8);if(h.qty<=1e-8)delete S.hold[id];
+  }
+  S.trades.push({t:now,id,side:buy?"buy":"sell",qty:q,p,fee:f});snap();$("#tqy").value="";render();
+  m.className="good";m.textContent=`${buy?"Bought":"Sold"} ${q} ${sym} at ${fp(p)}. Fee ${fs(f)}.`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-side],[data-coin]");if(!b)return;openTrade(b.dataset.side||"buy",b.dataset.coin)});
+["#tc","#tqy"].forEach(s=>$(s).addEventListener("input",tq));
+$("#tgo").onclick=place;$("#sB").onclick=()=>setSide(true);$("#sS").onclick=()=>setSide(false);
+$("#rf").onclick=feed;$("#eye").onclick=()=>{S.hide=!S.hide;save();render()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));$("#tab-hold").hidden=b.dataset.t!=="hold";$("#tab-trades").hidden=b.dataset.t!=="trades"});
+
+/* Play funds */
+let FMODE="add";
+const fdl=$("#fd");
+const fmethod=()=>{const r=document.querySelector("input[name=fmethod]:checked");return r&&r.value||"card"};
+function fq(){
+  const v=parseFloat($("#fa").value)||0,add=FMODE==="add";
+  let h=v>0?`Play cash after: <b>${fm(S.cash+(add?v:-v))}</b>`:`Available play cash: <b>${fm(S.cash)}</b>`;
+  if(add&&v>0){
+    if(fmethod()==="token"){const id=$("#ftk").value,p=P[id];
+      h+=ok()&&p?`<br>Simulated payment: about ${Math.floor(v/p*1e8)/1e8} ${name(id)[1]} at ${fp(p)}. No real tokens move.`:`<br>Token method is paused because live prices are unavailable.`}
+    else h+="<br>Simulated payment by practice card. No real charge is made.";
+    h+="<br>Fee: $0.00";
+  }
+  $("#fq").innerHTML=h;
+}
+function pickMethod(){const t=fmethod()==="token";$("#ftok").hidden=!t;$("#fcard").hidden=t;fq()}
+$("#ftk").innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("");
+document.querySelectorAll("input[name=fmethod]").forEach(r=>r.addEventListener("change",pickMethod));
+$("#ftk").addEventListener("change",fq);
+function openFunds(m){
+  FMODE=m;const add=m==="add";
+  $("#fh").textContent=add?"Add play funds":"Withdraw play funds";$("#fgo").textContent=add?"Add funds":"Withdraw";
+  $("#fal").textContent=add?"1. Choose an amount (play dollars)":"Amount in play dollars";
+  $("#fa").value="";$("#fm").textContent="";$("#fchips").hidden=!add;$("#fmax").hidden=add;$("#fmeth").hidden=!add;
+  const c=document.querySelector("input[name=fmethod][value=card]");if(c)c.checked=true;
+  pickMethod();fdl.showModal();$("#fa").focus();
+}
+function doFunds(){
+  const v=Math.round((parseFloat($("#fa").value)||0)*100)/100,m=$("#fm"),add=FMODE==="add";let extra={};
+  if(!(v>=0.01))return m.textContent="Enter an amount of at least $0.01.";
+  if(add){
+    if(v>10000)return m.textContent="You can add up to $10,000 in play funds at a time.";
+    if(S.cash+v>1e6)return m.textContent="Your practice cash cannot go above $1,000,000.";
+    const meth=fmethod();extra.method=meth;
+    if(meth==="token"){const id=$("#ftk").value,p=P[id];
+      if(!ok()||!p)return m.textContent="Live prices are unavailable, so the token method is paused. Choose card or try again shortly.";
+      extra.token=name(id)[1];extra.tokenQty=Math.floor(v/p*1e8)/1e8;extra.price=p}
+    S.cash+=v;S.flow+=v;
+  }else{
+    if(v>S.cash+1e-9)return m.textContent=`You can withdraw up to your available play cash, ${fm(S.cash)}.`;
+    S.cash=Math.max(S.cash-v,0);S.flow-=v;if(S.cash<1e-9)S.cash=0;
+  }
+  S.funds.push({t:Date.now(),type:add?"add":"withdraw",amt:v,...extra});snap();fdl.close();render();
+}
+$("#fAdd").onclick=()=>openFunds("add");$("#fWd").onclick=()=>openFunds("withdraw");
+$("#fa").addEventListener("input",fq);
+$("#fchips").onclick=e=>{const b=e.target.closest("[data-v]");if(b){$("#fa").value=b.dataset.v;fq()}};
+$("#fmax").onclick=()=>{$("#fa").value=(Math.floor(S.cash*100)/100).toFixed(2);fq()};
+$("#fgo").onclick=doFunds;$("#fx").onclick=()=>fdl.close();
+
+/* AI tutor: built-in explainer (no server yet) */
+const CHIPS=["Is my portfolio diversified enough?","Why do coins move differently?","What are my fees costing me?","What is dollar-cost averaging?"];
+function explain(){
+  const h=Object.entries(S.hold).map(([id,x])=>[id,x.qty*(P[id]??x.avg)]).sort((a,b)=>b[1]-a[1]),cv=coinsVal(),pl=val()-base(),fees=S.trades.reduce((a,x)=>a+x.fee,0);
+  if(!h.length)return`Right now your practice account is all cash: ${fm(S.cash)}. With no coins held, price moves cannot change your value yet, and there is nothing to diversify. Once you hold coins, I can show how your value is spread and what drives your gain or loss.`;
+  const [id,v]=h[0],sh=cv?v/cv*100:0,n=h.length;
+  return`You hold ${n} coin${n>1?"s":""} worth ${fm(cv)}, plus ${fm(S.cash)} in cash. Your largest position is ${name(id)[2]} at ${sh.toFixed(0)}% of your coin value. ${sh>60?"When one coin makes up most of a portfolio, your results mostly follow that coin's price. This is called concentration risk.":"Spreading value across several coins means no single price move decides your result, though crypto coins often rise and fall together."} Since you started, your account is ${pl>=0?"up":"down"} ${fm(Math.abs(pl))}, and you have paid ${fm(fees)} in simulated fees. What share in one coin would you be comfortable with, and why?`}
+function feesMsg(){const f=S.trades.reduce((a,x)=>a+x.fee,0);return S.trades.length?`You have paid ${fm(f)} in simulated fees across ${S.trades.length} trade${S.trades.length>1?"s":""} at ${S.fee}%. Fees are charged on every buy and every sell, so a round trip costs about ${(S.fee*2).toFixed(1)}% before the price moves at all. How many trades would it take for fees to matter to your result?`:`You have not paid any fees yet. Each practice trade costs ${S.fee}%, charged on the way in and again on the way out. Try working out the cost of a round trip before you trade.`}
+const GL=[
+ ["diversif|concentrat",explain],
+ ["fees? (cost|costing)|cost me|fees paid",feesMsg],
+ ["differently|down while|up while|move apart","Each coin has its own supply, news and traders, so over a day some rise while others fall, even though crypto prices often move together. Open the Markets page and compare 24-hour changes: do the biggest movers have anything in common?"],
+ ["dollar.cost|dca","Dollar-cost averaging means investing a fixed amount at regular intervals instead of all at once. It spreads your entry prices, so no single price decides your average cost. It does not remove risk or guarantee a profit. How would it show up in your average cost column?"],
+ ["halving","A halving cuts the reward miners earn for adding a block, about every four years for Bitcoin. New coins arrive more slowly afterwards. What else besides supply do you think moves a price?"],
+ ["stablecoin|usdc|peg","A stablecoin aims to hold a steady value, usually $1. Trading USDC here shows how the peg works. Why might a coin that barely moves still be useful in a portfolio?"],
+ ["fee|cost","Every practice trade carries a simulated fee, currently %FEE%%. Fees apply on the way in and the way out, so a coin must rise enough to cover both. Try the maths on a small trade first."],
+ ["lose|loss|lost|down","Gains and losses come from price moves, and from fees paid on each trade. Check your holdings table: compare the average cost with the current price. Which of the two explains your result?"],
+ ["volatil","Volatility is how much and how fast a price swings. Crypto is often more volatile than shares. How might that change the size of a position you are comfortable with?"],
+ ["average cost|avg","Average cost is the weighted average price you paid for a coin. Buy at 100 and again at 200 in equal amounts and your average is 150. It is the line your gain or loss is measured from."],
+ ["market cap","Market cap is price times the number of coins in circulation. It is a rough size measure, not a price tag. Why can two coins with the same price have very different market caps?"],
+ ["slippage|spread","Slippage is the gap between the price you expected and the price you got. Practice trades fill at the latest price, which is simpler than real markets, where large orders can move the price."],
+ ["limit|market order","A market order fills now at the current price. A limit order waits for a price you choose. Only market orders are available in this version."]];
+const BLOCK=/should i|buy or sell|what (to|should) (buy|sell)|which coin|will .* (rise|pump|moon|crash)|price prediction|best coin/;
+const reply=q=>{q=q.toLowerCase();
+  if(BLOCK.test(q))return"That is a trading decision, and I cannot make it for you. I can help you think it through: what is your goal, and how much could you lose before you would change your mind?";
+  const g=GL.find(x=>new RegExp(x[0]).test(q));
+  return g?(typeof g[1]==="function"?g[1]():g[1].replace("%FEE%",S.fee)):"I can explain terms like halving, fees, volatility, average cost, market cap, stablecoins and slippage. Try asking about one of them."};
+function chat(){$("#chat").innerHTML=S.chat.length?S.chat.map(m=>`<div class="b ${m.r}">${m.r==="bot"?"Educational information, not financial advice. ":""}${m.t.replace(/</g,"&lt;")}</div>`).join(""):'<p class="mut">Pick a question below or ask your own.</p>';$("#chat").scrollTop=1e6}
+$("#ask").onclick=()=>{const q=$("#q").value.trim();if(!q)return;S.chat.push({r:"me",t:q},{r:"bot",t:reply(q)});$("#q").value="";save();chat()};
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#ask").click()}});
+$("#chips").innerHTML=CHIPS.map(c=>`<button class="chip">${c}</button>`).join("");
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(b){$("#q").value=b.textContent;$("#ask").click()}};
+$("#exp").onclick=()=>{S.chat.push({r:"me",t:"Explain my portfolio"},{r:"bot",t:explain()});save();chat()};
+$("#clr").onclick=()=>{S.chat=[];save();chat()};
+
+/* Settings */
+function sets(){$("#sf").value=S.fee;$("#sb").value=S.start}
+$("#sv").onclick=()=>{const f=parseFloat($("#sf").value),b=parseFloat($("#sb").value);if(!(f>=0&&f<=5)||!(b>=0.01))return $("#sm").textContent="Fee must be 0 to 5%, and the starting balance at least $0.01.";S.fee=f;S.start=b;save();render();$("#sm").textContent="Saved. The fee applies to your next trade; the balance applies after a reset."};
+$("#rs").onclick=()=>{if(!confirm("Reset your practice account? Cash returns to your starting balance and trades are cleared."))return;const b=parseFloat($("#sb").value)||S.start,f=parseFloat($("#sf").value);const pr=S.profile;S=fresh(b,f>=0&&f<=5?f:1.5);S.profile=pr;snap();render();chat();$("#sm").textContent="Practice account reset."};
+
+/* Profile */
+const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"?";
+function prof(){const p=S.profile;
+  $("#uN").textContent=$("#pN").textContent=p.name;$("#uA").textContent=$("#pA").textContent=ini(p.name);
+  $("#pE").textContent=p.email||"No email added";
+  const se=SESS();$("#acs").textContent=se&&se.email?`Signed in as ${se.email} with ${se.via==="google"?"Google":"email"}. This is a demo sign-in: no server has verified it.`:"You are using the demo profile. Log in to set up your own practice profile.";
+  $("#acl").hidden=!!(se&&se.email);$("#aco").hidden=!(se&&se.email);$("#fn").value=p.name;$("#fe").value=p.email;$("#fa").checked=p.age}
+$("#ps").onclick=()=>{const n=$("#fn").value.trim(),e=$("#fe").value.trim(),m=$("#pm");
+  if(!n)return m.textContent="Enter a display name.";
+  if(e&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return m.textContent="That email address does not look right. Check it and try again.";
+  if(!$("#fa").checked)return m.textContent="Please confirm you are 18 or older.";
+  S.profile={name:n,email:e,age:true};save();prof();m.textContent="Details saved."};
+$("#aco").onclick=()=>{try{localStorage.removeItem("aries.session")}catch(e){}prof()};
+$("#dx").onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aries-practice-data.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$("#dm").textContent="Your data file was downloaded."};
+$("#dd").onclick=()=>{if(!confirm("Delete all your practice data from this browser? This cannot be undone."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("aries.session")}catch(e){}S=fresh(0.99,1.5);S.profile={name:"John Doe",email:"",age:false};save();render();chat();sets();prof();$("#dm").textContent="Your data was deleted and the practice account was reset."};
+
+/* Routing */
+function route(){const v=(location.hash||"#portfolio").slice(1);document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==v);document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.hash==="#"+v?"page":"false"))}
+addEventListener("hashchange",route);route();sets();prof();chat();render();feed();setInterval(feed,6e4);
+</script>
+</body>
+</html>

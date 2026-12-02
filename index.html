@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#161616">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aries Corp – Practice crypto trading risk-free</title>
+<meta name="description" content="Practice buying and selling crypto at live prices with $0.99 in play money. No real money, no ID.">
+<style>
+:root{
+  --ink:#161616; --coal:#013F32; --lime:#E7FE25; --moss:#013F32; --paper:#FDFDFD;
+  --muted:#a7a7a7; --line:#2e2e2e;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --pad:clamp(20px,5vw,64px);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.1;margin:0}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);letter-spacing:-.01em}
+p{margin:0}
+
+/* Banner + nav */
+.sim{background:var(--lime);color:var(--ink);font-size:.85rem;font-weight:500;text-align:center;padding:8px var(--pad)}
+nav{position:sticky;top:0;z-index:5;background:rgba(22,22,22,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--display);font-weight:600;text-decoration:none;display:flex;gap:10px;align-items:center}
+.logo i{width:22px;height:22px;border-radius:7px;background:var(--lime);display:inline-block}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:.95rem}
+nav ul a{text-decoration:none;color:var(--muted)} nav ul a:hover{color:var(--paper)}
+.btn{display:inline-block;font:500 1rem var(--body);text-decoration:none;border-radius:999px;padding:14px 28px;background:var(--lime);color:var(--ink);border:0;cursor:pointer;transition:background .2s}
+.btn:hover{background:#F2FF70}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid #444}
+.btn.ghost:hover{border-color:var(--lime);background:transparent}
+nav .btn{padding:10px 20px;font-size:.9rem}
+
+/* Hero */
+.hero{padding:clamp(48px,8vw,96px) 0;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-10%;top:5%;width:640px;height:640px;background:radial-gradient(circle,rgba(1,63,50,.9),transparent 65%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.4rem,6.2vw,4.4rem);letter-spacing:-.035em}
+.hero p.lead{margin:24px 0 32px;max-width:46ch;color:#d4d4d4;font-size:1.15rem}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap}
+.fine{margin-top:20px;font-size:.88rem;color:var(--muted)}
+
+/* Layered card stack (from palette reference) */
+.stack{position:relative;max-width:400px;margin-inline:auto;width:100%;padding-bottom:60px}
+.layer{border-radius:28px;padding:26px 26px 30px;position:relative}
+.l1{background:var(--paper);color:var(--ink);z-index:3;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.l2{background:var(--lime);color:var(--ink);margin:-18px 14px 0;padding:34px 22px 22px;z-index:2;font-size:.9rem;font-weight:500;display:flex;justify-content:space-between}
+.l3{background:var(--moss);margin:-14px 28px 0;padding:32px 22px 16px;z-index:1;font-size:.85rem;color:#FDFDFD;display:flex;justify-content:space-between}
+.tag{display:inline-block;background:var(--ink);color:var(--lime);border-radius:999px;font-size:.75rem;padding:4px 12px;font-weight:500}
+.who{display:flex;justify-content:space-between;align-items:center;font-weight:500}
+.bal-l{margin-top:22px;font-size:.85rem;color:#555}
+.bal{font-family:var(--display);font-size:clamp(1.9rem,4vw,2.5rem);font-weight:600;letter-spacing:-.02em;margin:2px 0 4px}
+.bal small{font-size:.55em;color:#8a8a8a}
+.pnl{color:var(--moss);font-weight:500;font-size:.9rem}
+.acts{display:flex;gap:10px;margin:20px 0 6px}
+.acts span{flex:1;text-align:center;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px;font-size:.92rem;font-weight:500}
+.acts span:first-child{background:var(--moss)}
+.tx{list-style:none;margin:16px 0 0;padding:0;font-size:.92rem}
+.tx li{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e4e4e4}
+.tx em{font-style:normal;color:#666;display:block;font-size:.78rem}
+.up{color:var(--moss);font-weight:500}.dn{color:#C42727;font-weight:500}
+
+/* Sections */
+section{padding:clamp(56px,9vw,104px) 0}
+.alt{background:var(--coal)}
+.intro{max-width:52ch;margin:16px 0 48px;color:var(--muted)}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.feat div{background:var(--ink);padding:32px}
+.alt .feat div{background:var(--coal)}
+.feat h3{font-size:1.05rem;margin-bottom:10px;color:var(--lime)}
+.feat p{color:#cfcfcf;max-width:42ch}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+.steps li{counter-increment:s;border-top:2px solid var(--lime);padding-top:20px}
+.steps li::before{content:counter(s);font-family:var(--display);font-size:2rem;color:var(--lime);display:block;margin-bottom:10px}
+.steps h3{font-size:1rem;margin-bottom:8px}
+.steps p{color:#cfcfcf;font-size:.98rem}
+details{border-bottom:1px solid var(--line);padding:22px 0;max-width:760px}
+summary{cursor:pointer;font-weight:500;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--lime);font-size:1.5rem;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin-top:12px;color:#cfcfcf;max-width:60ch}
+.cta{background:var(--lime);color:var(--ink);border-radius:32px;padding:clamp(36px,6vw,72px);display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.cta h2{max-width:16ch}
+.cta .btn{background:var(--ink);color:var(--paper)}
+.cta .btn:hover{background:var(--coal)}
+footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+footer p{max-width:62ch}
+footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  nav ul{display:none}
+}
+@media(max-width:600px){
+  .feat{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .cta .btn,.hero .btn{width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:no-preference){
+  .l1{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .l2{animation:rise .7s .12s cubic-bezier(.2,.7,.2,1) both}
+  .l3{animation:rise .7s .24s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}}
+}
+
+/* Live additions */
+.menu{display:none;background:transparent;color:var(--paper);border:1px solid #444;border-radius:999px;padding:9px 16px;font:500 .9rem var(--body);cursor:pointer;min-height:40px}
+.tick{background:var(--coal);border-bottom:1px solid var(--line);font-size:.88rem}
+.tick .wrap{display:flex;gap:28px;overflow-x:auto;padding-top:11px;padding-bottom:11px;scrollbar-width:none;white-space:nowrap}
+.tick .up,.mk .up{color:var(--lime)}.tick .dn,.mk .dn{color:#ff6b69}
+.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.coin{background:var(--ink);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.coin b{font-family:var(--display);font-size:1.3rem;font-weight:600;letter-spacing:-.01em}
+.coin svg{width:100%;height:56px;margin-top:10px}
+.acts button{flex:1;border:0;font:500 .92rem var(--body);background:var(--ink);color:var(--paper);border-radius:999px;padding:12px;min-height:44px;cursor:pointer}
+.acts button:first-child{background:var(--moss)}.acts button:disabled{opacity:.45;cursor:not-allowed}
+.dsel select{display:block;width:100%;margin-top:14px;background:#fff;border:1px solid #ccc;border-radius:12px;padding:11px;font:inherit;color:var(--ink)}
+.dmsg{font-size:.8rem;color:#555;min-height:2.6em;margin:6px 0 0}
+.sr{position:absolute;left:-9999px}
+@media(max-width:900px){
+  .menu{display:inline-block}
+  nav .wrap{gap:10px}
+  nav ul.open{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--ink);padding:20px var(--pad);border-bottom:1px solid var(--line);gap:18px;font-size:1.05rem}
+  .mk{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){.mk{grid-template-columns:1fr}nav .btn{padding:9px 14px;font-size:.82rem}.logo{font-size:.95rem}}
+.bal,.coin b,.tick,.tx{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="sim">Everything here is play money. Nothing real can be deposited, withdrawn or cashed out.</div>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>Aries Corp</a>
+    <ul id="menu"><li><a href="#markets">Live markets</a></li><li><a href="login.html">Log in</a></li><li><a href="#features">What you get</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">Questions</a></li></ul>
+    <button class="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+    <a class="btn" href="app.html">Start practicing</a>
+  </div>
+</nav>
+<div class="tick" aria-label="Live crypto prices"><div class="wrap" id="tickIn">Loading live prices…</div></div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Learn crypto trading risk-free.</h1>
+      <p class="lead">Buy and sell six popular coins at live prices with $0.99 of play money. Track every trade, see what fees do to your results, and build confidence at your own pace.</p>
+      <div class="row">
+        <a class="btn" href="app.html">Start with $0.99 in play money</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <p class="fine">Free to use. No ID, no payment details. Your practice data stays in your browser.</p>
+    </div>
+
+    <div class="stack">
+      <div class="layer l1">
+        <div class="who"><span>John Doe</span><span class="tag">Live demo</span></div>
+        <div class="bal-l">Play-money balance</div>
+        <div class="bal" id="dTot">$0.99</div>
+        <div class="pnl" id="dPl">Pick a coin and try a practice trade</div>
+        <label class="dsel"><span class="sr">Coin to trade</span><select id="dCoin"><option>Loading coins…</option></select></label>
+        <div class="acts"><button id="dBuy" disabled>Buy $0.25</button><button id="dSell" disabled>Sell $0.25</button></div>
+        <p class="dmsg" id="dMsg" role="status">Trades use live prices and a 1.5% simulated fee. Nothing here is saved.</p>
+        <ul class="tx" id="dTx"></ul>
+      </div>
+      <div class="layer l2"><span>Cash</span><span id="dCash">$0.99</span></div>
+      <div class="layer l3"><span>Coins at live prices</span><span id="dCoins">$0.00</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="markets" class="alt">
+  <div class="wrap">
+    <h2>Real prices, practice money</h2>
+    <p class="intro">These are live market prices. Your practice account trades at them, so what you learn carries over.</p>
+    <div class="mk" id="mk"><p class="intro">Loading live prices…</p></div>
+    <p class="fine">Prices from CoinGecko, refreshed every minute and possibly delayed. Charts show the last 7 days.</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>A practice account that behaves like the real thing</h2>
+    <p class="intro">Prices are real. The money is not. That makes it safe to try ideas, make mistakes and see what happens.</p>
+    <div class="feat">
+      <div><h3>Live prices</h3><p>Trade Bitcoin, Ethereum, Solana and three more at current market prices.</p></div>
+      <div><h3>Simulated fees</h3><p>Every practice trade carries a 1.5% fee, so you see how costs eat into returns before the real thing.</p></div>
+      <div><h3>Your results, saved</h3><p>Holdings, average cost, gain or loss and recent trades stay on your account.</p></div>
+      <div><h3>An AI tutor</h3><p>Ask what a term means and get a hint, not a tip. Educational only, never trading advice.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <h2>Four steps to your first practice trade</h2>
+    <p class="intro">Most people place their first trade in under two minutes.</p>
+    <ol class="steps">
+      <li><h3>Open your account</h3><p>Your practice account opens in your browser. No payment details.</p></li>
+      <li><h3>Get $0.99 in play money</h3><p>It's added automatically, clearly labelled as practice funds, and adjustable in your profile.</p></li>
+      <li><h3>Buy and sell coins</h3><p>Pick a coin, enter an amount and check the fee before you confirm.</p></li>
+      <li><h3>Review your results</h3><p>See your value over the last 30 days and what each trade cost you.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions people ask</h2>
+    <div style="margin-top:40px">
+      <details><summary>Is any of this real money?</summary><p>No. Your balance is play money that exists only inside the app. It can't be exchanged for anything.</p></details>
+      <details><summary>Can I add or withdraw funds?</summary><p>You can add play money by choosing an amount and a simulated method, card or token, and withdraw it again to try different amounts. It is all virtual, so no real money ever moves and no card, bank or wallet details are asked for.</p></details>
+      <details><summary>Do you ask for ID or payment details?</summary><p>No. The practice account needs no ID and no payment details.</p></details>
+      <details><summary>Where do the prices come from?</summary><p>Live market data. The app sets the buy and sell price on every trade, so balances and prices can't be edited.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. It's an educational tool. Practice results don't predict real-world results, and real investing carries the risk of loss.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="start" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Your $0.99 in play money is waiting.</h2>
+      <a class="btn" href="app.html">Open your practice account</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Aries Corp is an educational simulator. All balances, trades and fees are simulated with play money and have no cash value. Nothing here is financial advice or an offer to buy or sell any asset. Names and figures shown in previews, including "John Doe", are made-up examples.</p>
+    <ul><li><a href="app.html">Practice account</a></li><li><a href="login.html">Log in</a></li><li><a href="legal.html#terms">Terms</a></li><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#risk">Risk disclosure</a></li><li><a href="legal.html#ai">AI tutor disclaimer</a></li><li><a href="legal.html#contact">Contact</a></li></ul>
+  </div>
+</footer>
+<script>
+(()=>{
+const IDS=["bitcoin","ethereum","binancecoin","solana","usd-coin","ripple"],$=s=>document.querySelector(s);
+const fm=(n,d=2)=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fp=n=>n<10?"$"+n.toFixed(4):fm(n);
+const ch=n=>(n>=0?"▲ ":"▼ ")+Math.abs(n).toFixed(2)+"%";
+const START=.99,FEE=.015,V=.25;
+let C=[],live=false,cash=START,hold={},tx=[];
+const price=id=>(C.find(c=>c.id===id)||{}).current_price;
+function spark(a){if(!a||a.length<2)return"";const p=a.filter((_,i)=>i%4===0),mn=Math.min(...p),mx=Math.max(...p);
+  return`<svg viewBox="0 0 200 56" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="${p.map((v,i)=>(i/(p.length-1)*200).toFixed(1)+","+(53-(v-mn)/((mx-mn)||1)*50).toFixed(1)).join(" ")}"/></svg>`}
+function mk(){
+  $("#mk").innerHTML=C.map(c=>{const g=(c.price_change_percentage_24h||0)>=0?"up":"dn";
+    return`<div class="coin ${g}"><span style="color:var(--paper)">${c.name} (${c.symbol.toUpperCase()})</span><b style="color:var(--paper)">${fp(c.current_price)}</b><span>${ch(c.price_change_percentage_24h||0)} in 24h</span>${spark(c.sparkline_in_7d&&c.sparkline_in_7d.price)}</div>`}).join("");
+  $("#tickIn").innerHTML=C.map(c=>`<span>${c.symbol.toUpperCase()} ${fp(c.current_price)} <span class="${(c.price_change_percentage_24h||0)>=0?"up":"dn"}">${ch(c.price_change_percentage_24h||0)}</span></span>`).join("");
+}
+function paint(){
+  const cv=Object.entries(hold).reduce((a,[id,q])=>a+q*(price(id)||0),0),t=cash+cv,d=t-START;
+  $("#dCash").textContent=fm(cash);$("#dCoins").textContent=fm(cv);$("#dTot").textContent=fm(t);
+  $("#dPl").innerHTML=Math.abs(d)<5e-4?"Pick a coin and try a practice trade":`<span class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${fm(Math.abs(d),3)}</span> since you started`;
+  $("#dTx").innerHTML=tx.length?tx.slice(0,3).map(x=>`<li><span>${x.s} ${x.q} ${x.y}<em>Just now · fee ${fm(x.f,3)} (play)</em></span><span class="${x.s==="Bought"?"dn":"up"}">${x.s==="Bought"?"−":"+"}${fm(x.n)}</span></li>`).join(""):'<li><span>No trades yet<em>Your practice trades appear here</em></span><span></span></li>';
+  $("#dBuy").disabled=$("#dSell").disabled=!live;
+}
+function trade(buy){
+  const id=$("#dCoin").value,p=price(id),m=$("#dMsg");
+  if(!p)return m.textContent="Live prices are unavailable, so the demo is paused.";
+  const f=V*FEE,q=V/p,c=C.find(x=>x.id===id);
+  if(buy){if(cash<V+f-1e-9)return m.textContent="Not enough play cash for another $0.25 buy plus the fee.";cash-=V+f;hold[id]=(hold[id]||0)+q}
+  else{if((hold[id]||0)<q-1e-12)return m.textContent="You don't hold enough of this coin yet. Buy some first.";cash+=V-f;hold[id]-=q}
+  tx.unshift({s:buy?"Bought":"Sold",q:q.toPrecision(3),y:c.symbol.toUpperCase(),f,n:buy?V+f:V-f});
+  m.textContent=`${buy?"Bought":"Sold"} $0.25 at ${fp(p)}. Fee ${fm(f,3)} (1.5%). Demo only, nothing is saved.`;paint();
+}
+async function load(){
+  try{
+    const r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="+IDS.join(",")+"&sparkline=true&price_change_percentage=24h");
+    if(!r.ok)throw 0;const d=await r.json();C=IDS.map(i=>d.find(x=>x.id===i)).filter(Boolean);if(!C.length)throw 0;
+    live=true;const sel=$("#dCoin");if(sel.options.length<2)sel.innerHTML=C.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");mk();
+  }catch(e){live=false;if(!C.length){$("#mk").innerHTML='<p class="intro">Live prices are unavailable right now. Check back in a moment.</p>';$("#tickIn").textContent="Live prices unavailable right now."}}
+  paint();
+}
+$("#dBuy").onclick=()=>trade(true);$("#dSell").onclick=()=>trade(false);
+const mb=$(".menu"),ul=$("#menu");
+mb.onclick=()=>{const o=ul.classList.toggle("open");mb.setAttribute("aria-expanded",o)};
+ul.addEventListener("click",e=>{if(e.target.closest("a")){ul.classList.remove("open");mb.setAttribute("aria-expanded","false")}});
+paint();load();setInterval(load,6e4);
+})();
+</script>
+</body>
+</html>
