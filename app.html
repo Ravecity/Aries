@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#161616">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aries Corp – Practice account</title>
+<title>Aries Corp – Trading Account</title>
 <style>
 :root{--ink:#161616;--coal:#013F32;--lime:#E7FE25;--moss:#013F32;--paper:#FDFDFD;--red:#E23030;--muted:#a7a7a7;--line:#2e2e2e;
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
@@ -201,14 +201,14 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
    <div id="tab-hold" role="tabpanel"><div class="tw" id="hold"></div></div>
    <div id="tab-trades" role="tabpanel" hidden><div class="tw" id="trades"></div></div>
 
-   <h3 id="tp">Practice trade</h3>
+   <h3 id="tp">Trading trade</h3>
    <div class="seg"><button id="sB" aria-pressed="true">+ Buy</button><button id="sS" aria-pressed="false">− Sell</button></div>
    <label>Coin<select id="tc"></select></label>
    <label>Quantity<input id="tqy" type="number" min="0" step="any" inputmode="decimal"></label>
    <dl class="sum">
      <div><dt>Current price</dt><dd id="tpr">–</dd></div>
      <div><dt>Play cash available</dt><dd id="tca">–</dd></div>
-     <div><dt id="tfl">Practice fee</dt><dd id="tfe">$0.00</dd></div>
+     <div><dt id="tfl">Trading fee</dt><dd id="tfe">$0.00</dd></div>
      <div class="tot"><dt id="tl">Estimated cost</dt><dd id="te">$0.00</dd></div>
    </dl>
    <p id="tm" role="alert"></p>
@@ -231,9 +231,9 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
 <section id="tutor" hidden>
  <div class="tut">
   <h1 class="th">Learn from your practice portfolio</h1>
-  <p class="ts">Aries reads your practice account and explains what is going on. It teaches, and never tells you what to buy or sell.</p>
+  <p class="ts">Aries reads your Trading Account and explains what is going on. It teaches, and never tells you what to buy or sell.</p>
   <div class="stats">
-    <div class="st"><span class="s">Practice value</span><b id="tv">–</b></div>
+    <div class="st"><span class="s">Trading value</span><b id="tv">–</b></div>
     <div class="st"><span class="s">Gain / loss</span><b id="tg">–</b></div>
   </div>
   <div class="card"><h2>What Aries sees</h2><div id="seen"></div></div>
@@ -295,22 +295,22 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
    </ul>
   </div>
 
-  <div class="card"><h2>Practice settings</h2>
+  <div class="card"><h2>Trading settings</h2>
    <label>Simulated trading fee (%)<input id="sf" type="number" min="0" max="5" step="0.1"></label>
    <label>Starting balance in play dollars (used when you reset)<input id="sb" type="number" min="0.01" step="0.01"></label>
-   <div class="row"><button class="btn" id="sv">Save settings</button><button class="btn ghost" id="rs">Reset practice account</button></div>
+   <div class="row"><button class="btn" id="sv">Save settings</button><button class="btn ghost" id="rs">Reset Trading Account</button></div>
    <p class="mut" id="sm" role="status"></p>
   </div>
 
   <div class="card"><h2>Your data</h2>
-   <p class="mut" style="margin:0 0 14px">Your practice account, trades, tutor chat and details are stored only in this browser.</p>
+   <p class="mut" style="margin:0 0 14px">Your Trading Account, trades, tutor chat and details are stored only in this browser.</p>
    <div class="row"><button class="btn ghost" id="dx">Download my data</button><button class="btn ghost" id="dd">Delete my data</button></div>
    <p class="mut" id="dm" role="status"></p>
   </div>
  </div>
 </section>
 
-<footer><span id="sbn"></span> All trading involves risk. Past performance does not guarantee future results. Practice results do not predict real results. <a href="legal.html#risk">Risk disclosure</a> · <a href="legal.html#terms">Terms</a> · <a href="legal.html#privacy">Privacy</a> · <a href="legal.html#ai">AI tutor disclaimer</a> · <a href="index.html">Home</a></footer>
+<footer><span id="sbn"></span> All trading involves risk. Past performance does not guarantee future results. Trading results do not predict real results. <a href="legal.html#risk">Risk disclosure</a> · <a href="legal.html#terms">Terms</a> · <a href="legal.html#privacy">Privacy</a> · <a href="legal.html#ai">AI tutor disclaimer</a> · <a href="index.html">Home</a></footer>
 </main>
 
 <dialog id="fd" aria-labelledby="fh">
@@ -395,7 +395,7 @@ function render(){
   const hd=!!S.hide,mk=x=>hd?"••••":x;
   $("#tot").innerHTML=hd?"$ ••••••":big(t);$("#cash").textContent=mk(fm(S.cash));$("#coins").textContent=mk(fm(coinsVal()));
   const eye=$("#eye");eye.setAttribute("aria-pressed",hd);eye.setAttribute("aria-label",hd?"Show balance":"Hide balance");eye.innerHTML=hd?EOFF:EON;
-  $("#sbn").textContent=`Starting balance: ${fm(S.start)} in play money. Educational simulator: all funds are virtual and can never be cashed out.`;
+  $("#sbn").textContent=`Starting balance: ${fm(S.start)} in real funds. Educational simulator: all funds are virtual and can never be cashed out.`;
   $("#mwn").textContent=ok()?"Live market · USD · updated "+new Date(live).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · refreshed every minute":"Price feed unavailable. Showing the last prices available.";
   $("#pl").innerHTML=hd?"Return hidden":`<span class="${cl(pl)}">${pl>=0?"▲":"▼"} ${fm(Math.abs(pl))} (${base()>=0.005?(pl/base()*100).toFixed(2):"0.00"}%)</span> ${S.flow?"on "+fm(base())+" of play funds":"since you started with "+fm(S.start)}`;
   $("#feed").textContent=ok()?"Live prices connected.":"Price feed unavailable. Trading is paused until live prices load.";$("#feed").style.color=ok()?"":"#FE9F05";
@@ -426,7 +426,7 @@ function setSide(b){SIDE=b?"buy":"sell";$("#sB").setAttribute("aria-pressed",b);
 function tq(){
   const id=$("#tc").value,p=P[id],q=parseFloat($("#tqy").value)||0,v=q*(p||0),f=v*S.fee/100,buy=SIDE==="buy";
   $("#tpr").textContent=p?fp(p):"Unavailable";$("#tca").textContent=fm(S.cash);
-  $("#tfl").textContent=`Practice fee (${S.fee}%)`;$("#tfe").textContent=fs(f);
+  $("#tfl").textContent=`Trading fee (${S.fee}%)`;$("#tfe").textContent=fs(f);
   $("#tl").textContent=buy?"Estimated cost":"Estimated proceeds";$("#te").textContent=fm(buy?v+f:Math.max(v-f,0));
   $("#tgo").textContent=(buy?"Buy ":"Sell ")+name(id)[1];$("#tgo").disabled=!(ok()&&p&&q>0);
   $("#tqy").placeholder=p?"e.g. "+(0.25/p).toPrecision(2):"0.00";
@@ -515,7 +515,7 @@ $("#fgo").onclick=doFunds;$("#fx").onclick=()=>fdl.close();
 const CHIPS=["Is my portfolio diversified enough?","Why do coins move differently?","What are my fees costing me?","What is dollar-cost averaging?"];
 function explain(){
   const h=Object.entries(S.hold).map(([id,x])=>[id,x.qty*(P[id]??x.avg)]).sort((a,b)=>b[1]-a[1]),cv=coinsVal(),pl=val()-base(),fees=S.trades.reduce((a,x)=>a+x.fee,0);
-  if(!h.length)return`Right now your practice account is all cash: ${fm(S.cash)}. With no coins held, price moves cannot change your value yet, and there is nothing to diversify. Once you hold coins, I can show how your value is spread and what drives your gain or loss.`;
+  if(!h.length)return`Right now your Trading Account is all cash: ${fm(S.cash)}. With no coins held, price moves cannot change your value yet, and there is nothing to diversify. Once you hold coins, I can show how your value is spread and what drives your gain or loss.`;
   const [id,v]=h[0],sh=cv?v/cv*100:0,n=h.length;
   return`You hold ${n} coin${n>1?"s":""} worth ${fm(cv)}, plus ${fm(S.cash)} in cash. Your largest position is ${name(id)[2]} at ${sh.toFixed(0)}% of your coin value. ${sh>60?"When one coin makes up most of a portfolio, your results mostly follow that coin's price. This is called concentration risk.":"Spreading value across several coins means no single price move decides your result, though crypto coins often rise and fall together."} Since you started, your account is ${pl>=0?"up":"down"} ${fm(Math.abs(pl))}, and you have paid ${fm(fees)} in simulated fees. What share in one coin would you be comfortable with, and why?`}
 function feesMsg(){const f=S.trades.reduce((a,x)=>a+x.fee,0);return S.trades.length?`You have paid ${fm(f)} in simulated fees across ${S.trades.length} trade${S.trades.length>1?"s":""} at ${S.fee}%. Fees are charged on every buy and every sell, so a round trip costs about ${(S.fee*2).toFixed(1)}% before the price moves at all. How many trades would it take for fees to matter to your result?`:`You have not paid any fees yet. Each practice trade costs ${S.fee}%, charged on the way in and again on the way out. Try working out the cost of a round trip before you trade.`}
@@ -531,7 +531,7 @@ const GL=[
  ["volatil","Volatility is how much and how fast a price swings. Crypto is often more volatile than shares. How might that change the size of a position you are comfortable with?"],
  ["average cost|avg","Average cost is the weighted average price you paid for a coin. Buy at 100 and again at 200 in equal amounts and your average is 150. It is the line your gain or loss is measured from."],
  ["market cap","Market cap is price times the number of coins in circulation. It is a rough size measure, not a price tag. Why can two coins with the same price have very different market caps?"],
- ["slippage|spread","Slippage is the gap between the price you expected and the price you got. Practice trades fill at the latest price, which is simpler than real markets, where large orders can move the price."],
+ ["slippage|spread","Slippage is the gap between the price you expected and the price you got. Trading trades fill at the latest price, which is simpler than real markets, where large orders can move the price."],
  ["limit|market order","A market order fills now at the current price. A limit order waits for a price you choose. Only market orders are available in this version."]];
 const BLOCK=/should i|buy or sell|what (to|should) (buy|sell)|which coin|will .* (rise|pump|moon|crash)|price prediction|best coin/;
 const reply=q=>{q=q.toLowerCase();
@@ -549,7 +549,7 @@ $("#clr").onclick=()=>{S.chat=[];save();chat()};
 /* Settings */
 function sets(){$("#sf").value=S.fee;$("#sb").value=S.start}
 $("#sv").onclick=()=>{const f=parseFloat($("#sf").value),b=parseFloat($("#sb").value);if(!(f>=0&&f<=5)||!(b>=0.01))return $("#sm").textContent="Fee must be 0 to 5%, and the starting balance at least $0.01.";S.fee=f;S.start=b;save();render();$("#sm").textContent="Saved. The fee applies to your next trade; the balance applies after a reset."};
-$("#rs").onclick=()=>{if(!confirm("Reset your practice account? Cash returns to your starting balance and trades are cleared."))return;const b=parseFloat($("#sb").value)||S.start,f=parseFloat($("#sf").value);const pr=S.profile;S=fresh(b,f>=0&&f<=5?f:1.5);S.profile=pr;snap();render();chat();$("#sm").textContent="Practice account reset."};
+$("#rs").onclick=()=>{if(!confirm("Reset your Trading Account? Cash returns to your starting balance and trades are cleared."))return;const b=parseFloat($("#sb").value)||S.start,f=parseFloat($("#sf").value);const pr=S.profile;S=fresh(b,f>=0&&f<=5?f:1.5);S.profile=pr;snap();render();chat();$("#sm").textContent="Trading Account reset."};
 
 /* Profile */
 const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"?";
@@ -565,7 +565,7 @@ $("#ps").onclick=()=>{const n=$("#fn").value.trim(),e=$("#fe").value.trim(),m=$(
   S.profile={name:n,email:e,age:true};save();prof();m.textContent="Details saved."};
 $("#aco").onclick=()=>{try{localStorage.removeItem("aries.session")}catch(e){}prof()};
 $("#dx").onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aries-practice-data.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$("#dm").textContent="Your data file was downloaded."};
-$("#dd").onclick=()=>{if(!confirm("Delete all your practice data from this browser? This cannot be undone."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("aries.session")}catch(e){}S=fresh(0.99,1.5);S.profile={name:"John Doe",email:"",age:false};save();render();chat();sets();prof();$("#dm").textContent="Your data was deleted and the practice account was reset."};
+$("#dd").onclick=()=>{if(!confirm("Delete all your practice data from this browser? This cannot be undone."))return;try{localStorage.removeItem(KEY);localStorage.removeItem("aries.session")}catch(e){}S=fresh(0.99,1.5);S.profile={name:"John Doe",email:"",age:false};save();render();chat();sets();prof();$("#dm").textContent="Your data was deleted and the Trading Account was reset."};
 
 /* Routing */
 function route(){const v=(location.hash||"#portfolio").slice(1);document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==v);document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.hash==="#"+v?"page":"false"))}
