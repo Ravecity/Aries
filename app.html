@@ -174,7 +174,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
  <div class="home">
   <div class="left">
    <span class="peek" aria-hidden="true"><b></b><b></b><b></b></span>
-   <div class="lblrow"><div class="lbl">Total simulated value <b>USD</b></div><button class="ib sm" id="eye" aria-pressed="false" aria-label="Hide balance"></button></div>
+   <div class="lblrow"><div class="lbl">Total Account Value <b>USD</b></div><button class="ib sm" id="eye" aria-pressed="false" aria-label="Hide balance"></button></div>
    <div class="amt" id="tot">$ 0<small>.99</small></div>
    <div id="pl"></div>
    <div class="pills">
@@ -183,7 +183,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
      <a class="pill d" href="#tutor" aria-label="Ask the AI tutor">AI</a>
    </div>
    <div class="cc">
-     <div><span class="s">Coins at live prices</span><b id="coins">$0.00</b><span class="s">Available play cash <span id="cash"></span></span></div>
+     <div><span class="s">Coin Holdings</span><b id="coins">$0.00</b><span class="s">Available Cash <span id="cash"></span></span></div>
      <div class="stk" aria-hidden="true"><i style="background:var(--lime);color:var(--ink)">BTC</i><i style="background:var(--paper);color:var(--ink)">ETH</i><i style="background:var(--moss);color:var(--paper)">BNB</i><i style="background:#2b2b2b;color:var(--lime)">SOL</i><i style="background:#161616;color:var(--paper)">+2</i></div>
    </div>
    <div class="fundrow"><button class="fbtn" id="fAdd" aria-label="Add play funds">+ Add funds</button><button class="fbtn" id="fWd" aria-label="Withdraw play funds">− Withdraw</button></div>
@@ -314,15 +314,15 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
 </main>
 
 <dialog id="fd" aria-labelledby="fh">
-  <h2 id="fh">Add play funds</h2>
+  <h2 id="fh">Add Funds</h2>
   <p class="mut" style="margin:0 0 14px">Deposit real funds into your trading account.</p>
-  <label for="fa"><span id="fal">1. Choose an amount (play dollars)</span><input id="fa" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
-  <div class="chips" id="fchips"><button class="chip" data-v="1">$1</button><button class="chip" data-v="10">$10</button><button class="chip" data-v="100">$100</button><button class="chip" data-v="1000">$1,000</button></div>
+  <label for="fa"><span id="fal">1. Choose an amount (USD)</span><input id="fa" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+  <div class="chips" id="fchips"><button class="chip" data-v="10">$10</button><button class="chip" data-v="50">$50</button><button class="chip" data-v="100">$100</button><button class="chip" data-v="500">$500</button></div>
   <div class="row" style="margin-bottom:10px"><button class="chip" id="fmax" hidden>Withdraw all available cash</button></div>
   <fieldset class="meth" id="fmeth">
     <legend>2. Choose a method</legend>
-    <label class="mopt"><input type="radio" name="fmethod" value="card" checked><span><b>Card</b><small>Pay securely with your credit or debit card.</small></span></label>
-    <label class="mopt"><input type="radio" name="fmethod" value="token"><span><b>Token</b><small>Deposit crypto directly to our platform wallet.</small></span></label>
+    <label class="mopt"><input type="radio" name="fmethod" value="card" checked><span><b>Credit / Debit Card</b><small>Pay securely with your card.</small></span></label>
+    <label class="mopt"><input type="radio" name="fmethod" value="token"><span><b>Crypto</b><small>Deposit crypto directly to our wallet.</small></span></label>
     <div id="fcard" style="margin-bottom:14px;">
       <label>Name on Card<input type="text" id="cc-name" placeholder="Jane Doe"></label>
       <label>Card Number<input type="text" id="cc-number" placeholder="0000 0000 0000 0000" maxlength="19"></label>
@@ -343,7 +343,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
   </fieldset>
   <p class="mut" id="fq" aria-live="polite"></p>
   <p id="fm" role="alert"></p>
-  <div class="row"><button class="btn" id="fgo">Add funds</button><button class="btn ghost" id="fx">Cancel</button></div>
+  <div class="row"><button class="btn" id="fgo">Deposit</button><button class="btn ghost" id="fx">Cancel</button></div>
 </dialog>
 
 <nav aria-label="Main">
@@ -495,20 +495,11 @@ $("#rf").onclick=feed;$("#eye").onclick=()=>{S.hide=!S.hide;save();render()};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));$("#tab-hold").hidden=b.dataset.t!=="hold";$("#tab-trades").hidden=b.dataset.t!=="trades"});
 
 /* Play funds */
+
 let FMODE="add";
 const fdl=$("#fd");
 const fmethod=()=>{const r=document.querySelector("input[name=fmethod]:checked");return r&&r.value||"card"};
-function fq(){
-  const v=parseFloat($("#fa").value)||0,add=FMODE==="add";
-  let h=v>0?`Play cash after: <b>${fm(S.cash+(add?v:-v))}</b>`:`Available play cash: <b>${fm(S.cash)}</b>`;
-  if(add&&v>0){
-    if(fmethod()==="token"){const id=$("#ftk").value,p=P[id];
-      h+=ok()&&p?`<br>Simulated payment: about ${Math.floor(v/p*1e8)/1e8} ${name(id)[1]} at ${fp(p)}. No real tokens move.`:`<br>Token method is paused because live prices are unavailable.`}
-    else h+="<br>Simulated payment by practice card. No real charge is made.";
-    h+="<br>Fee: $0.00";
-  }
-  $("#fq").innerHTML=h;
-}
+
 async function pickMethod(){
   const t=fmethod()==="token";
   $("#ftok").hidden=!t;$("#fcard").hidden=t;
@@ -518,40 +509,47 @@ async function pickMethod(){
   }
   fq();
 }
-$("#ftk").innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("");
-document.querySelectorAll("input[name=fmethod]").forEach(r=>r.addEventListener("change",pickMethod));
-$("#ftk").addEventListener("change",fq);
+
+function fq(){
+  const v=parseFloat($("#fa").value)||0,add=FMODE==="add";
+  let h=v>0?`New balance: <b>${fm(S.cash+(add?v:-v))}</b>`:`Current balance: <b>${fm(S.cash)}</b>`;
+  if(add&&v>0){
+    if(fmethod()==="token") h+="<br>Deposit via crypto network.";
+    else h+="<br>Secure card payment.";
+  }
+  $("#fq").innerHTML=h;
+}
+
 function openFunds(m){
   FMODE=m;const add=m==="add";
-  $("#fh").textContent=add?"Add play funds":"Withdraw play funds";$("#fgo").textContent=add?"Add funds":"Withdraw";
-  $("#fal").textContent=add?"1. Choose an amount (play dollars)":"Amount in play dollars";
+  $("#fh").textContent=add?"Add Funds":"Withdraw Funds";$("#fgo").textContent=add?"Deposit":"Withdraw";
+  $("#fal").textContent=add?"1. Choose an amount (USD)":"Amount in USD";
   $("#fa").value="";$("#fm").textContent="";$("#fchips").hidden=!add;$("#fmax").hidden=add;$("#fmeth").hidden=!add;
   const c=document.querySelector("input[name=fmethod][value=card]");if(c)c.checked=true;
   pickMethod();fdl.showModal();$("#fa").focus();
 }
+
 function doFunds(){
-  const v=Math.round((parseFloat($("#fa").value)||0)*100)/100,m=$("#fm"),add=FMODE==="add";let extra={};
+  const v=Math.round((parseFloat($("#fa").value)||0)*100)/100,m=$("#fm"),add=FMODE==="add";
   if(!(v>=0.01))return m.textContent="Enter an amount of at least $0.01.";
   if(add){
-    if(v>10000)return m.textContent="You can add up to $10,000 in play funds at a time.";
-    if(S.cash+v>1e6)return m.textContent="Your practice cash cannot go above $1,000,000.";
-    const meth=fmethod();extra.method=meth;
-    if(meth==="token"){const id=$("#ftk").value,p=P[id];
-      if(!ok()||!p)return m.textContent="Live prices are unavailable, so the token method is paused. Choose card or try again shortly.";
-      extra.token=name(id)[1];extra.tokenQty=Math.floor(v/p*1e8)/1e8;extra.price=p}
-    alert("Payment gateway (Stripe/Crypto) is not yet connected. In production, funds would be added here."); fdl.close(); return;
-  }else{
-    if(v>S.cash+1e-9)return m.textContent=`You can withdraw up to your available play cash, ${fm(S.cash)}.`;
-    alert("Withdrawal request submitted for admin review."); fdl.close(); return;
+    if(v>10000)return m.textContent="You can add up to $10,000 at a time.";
+    alert(`Payment gateway not connected. In production, $${v.toFixed(2)} would be deposited.`);
+    fdl.close();
+  } else {
+    if(v>S.cash+1e-9)return m.textContent=`You can withdraw up to ${fm(S.cash)}.`;
+    alert(`Withdrawal request for $${v.toFixed(2)} submitted for admin review.`);
+    fdl.close();
   }
-  S.funds.push({t:Date.now(),type:add?"add":"withdraw",amt:v,...extra});snap();fdl.close();render();
 }
+
 $("#fAdd").onclick=()=>openFunds("add");$("#fWd").onclick=()=>openFunds("withdraw");
 $("#fa").addEventListener("input",fq);
 $("#fchips").onclick=e=>{const b=e.target.closest("[data-v]");if(b){$("#fa").value=b.dataset.v;fq()}};
 $("#fmax").onclick=()=>{$("#fa").value=(Math.floor(S.cash*100)/100).toFixed(2);fq()};
 $("#fgo").onclick=doFunds;$("#fx").onclick=()=>fdl.close();
 
+document.querySelectorAll("input[name=fmethod]").forEach(r=>r.addEventListener("change",pickMethod));
 /* AI tutor: built-in explainer (no server yet) */
 const CHIPS=["Is my portfolio diversified enough?","Why do coins move differently?","What are my fees costing me?","What is dollar-cost averaging?"];
 function explain(){
