@@ -138,7 +138,29 @@ footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wra
 @media(max-width:560px){.mk{grid-template-columns:1fr}nav .btn{padding:9px 14px;font-size:.82rem}.logo{font-size:.95rem}}
 .bal,.coin b,.tick,.tx{font-variant-numeric:tabular-nums}
 </style>
+
+<style>
+.ticker-wrapper {
+    width: 100%;
+    overflow: hidden;
+    background: #013F32;
+    white-space: nowrap;
+    display: flex;
+}
+.ticker-track {
+    display: flex;
+    animation: tickerScroll 30s linear infinite;
+}
+.ticker-track:hover {
+    animation-play-state: paused;
+}
+@keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+</style>
 </head>
+
 <body>
 <div class="sim">Trade crypto in a risk-free environment. Learn the markets without risking real capital.</div>
 <nav>
@@ -290,5 +312,33 @@ ul.addEventListener("click",e=>{if(e.target.closest("a")){ul.classList.remove("o
 paint();load();setInterval(load,6e4);
 })();
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Find the ticker by looking for the text 'BTC $'
+    const elements = document.querySelectorAll('div, section, ul');
+    for (let el of elements) {
+        if (el.textContent.includes('BTC $') && el.textContent.includes('ETH $') && el.children.length > 0) {
+            if (el.tagName === 'BODY' || el.classList.contains('ticker-wrapper')) continue;
+            
+            // Get the original prices
+            const originalContent = el.innerHTML;
+            
+            // Clear the container and add the required classes
+            el.innerHTML = '';
+            el.classList.add('ticker-wrapper');
+            
+            // Create the scrolling track and duplicate the content for a seamless loop
+            const track = document.createElement('div');
+            track.className = 'ticker-track';
+            track.innerHTML = ;
+            
+            el.appendChild(track);
+            break;
+        }
+    }
+});
+</script>
 </body>
+
 </html>
