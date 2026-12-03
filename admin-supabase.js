@@ -10,14 +10,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 2. Create the real data fetcher
-  window.fetchRealData = async function() {
-    // Fetch all real users
+  // 2. Wait for admin.html's internal script to finish, then hijack its data
+  setTimeout(async () => {
+    // Fetch REAL data from Supabase
     const { data: profiles } = await _supabase.from('profiles').select('*').order('created_at', { ascending: false });
-    // Fetch all real trades (will be empty until we build the trading engine)
     const { data: trades } = await _supabase.from('trades').select('*');
 
-    return (profiles || []).map(p => {
+    const realUsers = (profiles || []).map(p => {
       // Find this user's real trades
       const userTrades = (trades || []).filter(t => t.user_id === p.id).map(t => ({
         t: new Date(t.created_at).getTime(),
@@ -40,48 +39,40 @@ document.addEventListener('DOMContentLoaded', async () => {
         last: new Date(p.created_at).getTime(), 
         method: 'email',
         age: true,
-        start: 0.99, 
-        cash: 0.99, // Will be real once trading is built
-        flow: 0, 
-        hold: {}, 
-        trades: userTrades, 
-        funds: [], 
-        chatQ: 0,
+        start: 0.99, cash: 0.99, flow: 0, hold: {}, trades: userTrades, funds: [], chatQ: 0,
         appr: uiStatus,
         apprInfo: { reason: '', by: 'Admin' }
       };
     });
-  };
 
-  // 3. Override the built-in mock data functions
-  window.sample = () => window.REAL_USERS || [];
-  window.localUsers = () => window.REAL_USERS || [];
+    // 3. Force the page to use our real data
+    window.U = realUsers;
+    window.sample = () => realUsers;
+    window.localUsers = () => realUsers;
+    window.SRC = "real";
 
-  // 4. Fetch data and load the page
-  window.REAL_USERS = await window.fetchRealData();
-  
-  // Force the admin script to use our real data instead of "sample"
-  window.SRC = "real"; 
-  
-  // Call the original load function, which will now use our overridden sample() function
-  if (typeof window.load === 'function') window.load();
-  if (typeof window.show === 'function') window.show();
+    // 4. Override the page rendering function to fix the banner and hide the toggle
+    const originalShow = window.show;
+    window.show = function() {
+      if (originalShow) originalShow();
+      
+      const banner = document.getElementById('banner');
+      if (banner) {
+        banner.textContent = "Live Database: Showing real users and activity.";
+        banner.style.background = "rgba(32, 146, 97, 0.2)";
+        banner.style.borderColor = "#209261";
+        banner.style.color = "#a7f3d0";
+      }
+      const toggle = document.querySelector('.seg');
+      if (toggle) toggle.style.display = 'none';
+    };
 
-  // 5. Clean up the UI (Remove the sample data warning and toggle)
-  setTimeout(() => {
-    const banner = document.getElementById('banner');
-    if (banner) {
-      banner.textContent = "Live Database: Showing real users and activity.";
-      banner.style.background = "rgba(32, 146, 97, 0.2)";
-      banner.style.borderColor = "#209261";
-      banner.style.color = "#a7f3d0";
-    }
-    // Hide the "Sample Data" toggle button
-    const toggle = document.querySelector('.seg');
-    if (toggle) toggle.style.display = 'none';
-  }, 100);
+    // 5. Trigger the redraw
+    if (typeof window.load === 'function') window.load();
+    if (typeof window.show === 'function') window.show();
+  }, 100); // 100ms delay ensures the fake data loads first, then we instantly replace it
 
-  // 6. Override the Approve/Decline function to save to DB
+  // 6. Override Approve/Decline to save to DB
   window.decide = async function(ids, action, reason, msg) {
     let dbStatus = 'pending';
     if (action === 'accepted') dbStatus = 'approved';
@@ -91,21 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await _supabase.from('profiles').update({ status: dbStatus }).eq('id', id);
     }
     
-    // Refresh the data
-    window.REAL_USERS = await window.fetchRealData();
-    if (typeof window.load === 'function') window.load();
-    if (typeof window.show === 'function') window.show();
-    
-    const dr = document.getElementById('dr');
-    if(dr && dr.open) dr.close();
-  };
-
-  // 7. Override suspend/flag
-  window.setStatus = async function(id, to) {
-    let dbStatus = to === 'flagged' ? 'pending' : (to === 'suspended' ? 'rejected' : 'pending');
-    await _supabase.from('profiles').update({ status: dbStatus }).eq('id', id);
-    window.REAL_USERS = await window.fetchRealData();
-    if (typeof window.load === 'function') window.load();
-    if (typeof window.show === 'function') window.show();
+    // Refresh page data
+    window.location.reload(); 
   };
 });
