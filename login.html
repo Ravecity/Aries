@@ -29,7 +29,7 @@ input{display:block;width:100%;margin-top:6px;background:#fff;color:var(--ink);b
 input:focus{border-color:var(--deep);outline:none}
 .go{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--lime);color:var(--ink);font:600 1rem var(--sans);cursor:pointer;margin-top:8px}
 .go:hover{background:#F2FF70}.go:disabled{opacity:.6;cursor:wait}
-#msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem;text-align:center}
+#msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem;text-align:center;font-weight:500}
 #msg.err{color:#C42727}#msg.warn{color:#8a5200}#msg.ok{color:var(--deep)}
 .alt{margin:18px 0 0;font-size:.95rem;color:var(--muted);text-align:center}
 .alt button{border:0;background:none;padding:0;font:600 .95rem var(--sans);color:var(--deep);cursor:pointer;text-decoration:underline}
@@ -52,7 +52,6 @@ input:focus{border-color:var(--deep);outline:none}
   <p class="sub" id="form-sub">Join Aries Corp. All accounts are reviewed before access is granted.</p>
   
   <form id="auth-form">
-    <!-- Signup Only Fields -->
     <div id="signup-fields">
       <label>Full Legal Name<input type="text" id="legal-name" placeholder="Jane Doe" required></label>
       <label>Contact Number<input type="tel" id="phone" placeholder="+1 234 567 8900" required></label>
@@ -64,7 +63,6 @@ input:focus{border-color:var(--deep);outline:none}
       <label>City<input type="text" id="city" placeholder="City" required></label>
     </div>
 
-    <!-- Shared Fields -->
     <label>Email<input type="email" id="email" placeholder="you@example.com" required></label>
     <label>Password<input type="password" id="password" placeholder="Min. 8 characters" required></label>
     
@@ -85,7 +83,7 @@ input:focus{border-color:var(--deep);outline:none}
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  let isSignUpMode = true; // Starts in Create Account mode
+  let isSignUpMode = true;
   
   const form = document.querySelector('#auth-form');
   const title = document.querySelector('#form-title');
@@ -93,14 +91,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitBtn = document.querySelector('#submit-btn');
   const toggleText = document.querySelector('#toggle-text');
   const msg = document.querySelector('#msg');
-  
   const signupFields = document.querySelector('#signup-fields');
   const confirmWrap = document.querySelector('#confirm-password-wrap');
 
-  // Handle toggling using Event Delegation (bulletproof)
   toggleText.addEventListener('click', (e) => {
     if (e.target.id !== 'toggle-btn') return;
-    
     isSignUpMode = !isSignUpMode;
     msg.textContent = "";
     
@@ -111,7 +106,6 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleText.innerHTML = 'Already have an account? <button type="button" id="toggle-btn">Sign in</button>';
       signupFields.hidden = false;
       confirmWrap.hidden = false;
-      // Make signup fields required again
       document.querySelectorAll('#signup-fields input, #confirm-password').forEach(i => i.required = true);
     } else {
       title.textContent = "Welcome back";
@@ -120,12 +114,10 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleText.innerHTML = 'New here? <button type="button" id="toggle-btn">Create an account</button>';
       signupFields.hidden = true;
       confirmWrap.hidden = true;
-      // Remove required attribute to prevent HTML5 validation errors on hidden fields
       document.querySelectorAll('#signup-fields input, #confirm-password').forEach(i => i.required = false);
     }
   });
 
-  // Handle Form Submission
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -163,23 +155,24 @@ document.addEventListener('DOMContentLoaded', () => {
         email: email,
         password: password,
         options: { 
-          data: { 
-            display_name: legalName,
-            phone: phone,
-            dob: dob,
-            country: country,
-            city: city
-          } 
+          data: { display_name: legalName, phone: phone, dob: dob, country: country, city: city } 
         }
       });
 
       if (error) {
         msg.className = "err";
-        msg.textContent = "Signup error: " + error.message;
+        // Check if the error is because the email already exists
+        if (error.message.includes("already registered") || error.status === 400) {
+          msg.textContent = "An account with this email already exists. Please sign in.";
+        } else {
+          msg.textContent = "Signup error: " + error.message;
+        }
       } else {
         msg.className = "ok";
-        msg.textContent = "Account created! Please wait for admin approval before logging in.";
+        msg.textContent = "Application submitted successfully! Your account is pending admin approval.";
         form.reset();
+        // Optionally switch back to login mode after a delay
+        setTimeout(() => { document.querySelector('#toggle-btn').click(); }, 4000);
       }
     } else {
       const { data, error } = await _supabase.auth.signInWithPassword({
