@@ -1,11 +1,12 @@
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Security Check: Is this user actually an admin?
   const { data: { session } } = await _supabase.auth.getSession();
-  if (!session) { window.location.href = 'login.html'; return; }
+  if (!session) { window.location.href = 'admin-login.html'; return; }
   
   const { data: myProfile } = await _supabase.from('profiles').select('role').eq('id', session.user.id).single();
   if (!myProfile || myProfile.role !== 'admin') {
     document.body.innerHTML = '<h1 style="color:white;text-align:center;margin-top:20vh;font-family:sans-serif;">Access Denied. Admin only.</h1>';
+    setTimeout(() => window.location.href = 'admin-login.html', 2000);
     return;
   }
 
