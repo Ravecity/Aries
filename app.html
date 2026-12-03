@@ -343,7 +343,7 @@ const COINS=[["bitcoin","BTC","Bitcoin"],["ethereum","ETH","Ethereum"],["binance
 const TOP=["bitcoin","ethereum","binancecoin","solana","ripple"];
 const $=s=>document.querySelector(s),KEY="aries.v1";
 const fresh=(b,f)=>({start:b,fee:f,cash:b,flow:0,funds:[],hold:{},trades:[],snaps:[],chat:[]});
-let S;try{S=JSON.parse(localStorage.getItem(KEY));if(!S||S.cash==null)throw 0}catch(e){S=fresh(0.99,1.5)}
+window.S = null;try{S=JSON.parse(localStorage.getItem(KEY));if(!S||S.cash==null)throw 0}catch(e){S=fresh(0.99,1.5)}
 S.profile=S.profile||{name:"John Doe",email:"",age:false};S.funds=S.funds||[];S.flow=S.flow||0;
 const SESS=()=>{try{return JSON.parse(localStorage.getItem("aries.session"))}catch(e){return null}};
 {const se=SESS();if(se&&se.email&&!S.profile.email){S.profile.email=String(se.email).slice(0,120);if(S.profile.name==="John Doe"&&se.name)S.profile.name=String(se.name).slice(0,60)}}
