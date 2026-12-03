@@ -47,7 +47,13 @@ async function checkAuth() {
   if (window.S) {
     window.S.cash = Number(profile.cash) || 0;
     window.S.start = Number(profile.cash) || 0; 
-    window.S.hold = profile.holdings || {}; 
+    
+    // Format holdings to match what the UI expects
+    const formattedHold = {};
+    for (const [coin, qty] of Object.entries(profile.holdings || {})) {
+      if (qty > 0) formattedHold[coin] = { qty: Number(qty), avg: 0 }; // avg 0 until we implement average tracking
+    }
+    window.S.hold = formattedHold;
     
     // Map database trades to the format the app expects
     window.S.trades = (trades || []).map(t => ({
