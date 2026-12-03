@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     "usd-coin": { symbol: "USDC", name: "USD Coin", price: 0, change: 0 }
   };
 
-  // 3. Fetch Live Prices & 24h Change
+  // 3. Fetch Live Prices
   async function fetchPrices() {
     try {
       const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + Object.keys(COINS).join(",") + "&vs_currencies=usd&include_24hr_change=true");
@@ -34,12 +34,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
       }
-    } catch(e) {
-      console.warn("Could not fetch live prices");
-    }
+    } catch(e) { console.warn("Could not fetch prices"); }
   }
 
-  // 4. Fetch Real Users
+  // 4. Fetch Real Users (including all editable fields)
   async function loadData() {
     const { data: profiles, error } = await _supabase.from('profiles').select('*').order('created_at', { ascending: false });
     if (error) console.error(error);
@@ -48,24 +46,99 @@ document.addEventListener('DOMContentLoaded', async () => {
       let uiStatus = 'pending';
       if (p.status === 'approved') uiStatus = 'accepted';
       if (p.status === 'rejected') uiStatus = 'declined';
+      if (p.status === 'suspended') uiStatus = 'suspended';
 
       return {
         id: p.id,
         name: p.display_name || 'Unknown User',
         email: p.email,
+        phone: p.phone || '',
+        country: p.country || '',
+        city: p.city || '',
+        role: p.role || 'user',
+        rawStatus: p.status, // Keep original DB status
         joined: new Date(p.created_at).getTime(),
         appr: uiStatus
       };
     });
   }
 
-  // 5. Render UI
+  // 5. Manage User Modal
+  window.openManageUser = (id) => {
+    const user = U.find(u => u.id === id);
+    if(!user) return;
+
+    // Create modal HTML dynamically
+    const modal = document.createElement('dialog');
+    modal.className = 'modal';
+    modal.style.cssText = 'margin:auto;width:min(440px,92vw);border:1px solid var(--line);border-radius:24px;background:#0c2a23;color:var(--paper);padding:24px;';
+    modal.innerHTML = `
+      <h2 style="margin-top:0">Manage: ${user.name}</h2>
+      <p class="mut" style="margin-bottom:20px">${user.email}</p>
+      
+      <label>Display Name<input type="text" id="m-name" value="${user.name}"></label>
+      <label>Phone<input type="text" id="m-phone" value="${user.phone}"></label>
+      
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label>Country<input type="text" id="m-country" value="${user.country}"></label>
+        <label>City<input type="text" id="m-city" value="${user.city}"></label>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label>Role<select id="m-role">
+          <option value="user" ${user.role==='user'?'selected':''}>User</option>
+          <option value="admin" ${user.role==='admin'?'selected':''}>Admin</option>
+        </select></label>
+        <label>Status<select id="m-status">
+          <option value="pending" ${user.rawStatus==='pending'?'selected':''}>Pending</option>
+          <option value="approved" ${user.rawStatus==='approved'?'selected':''}>Approved</option>
+          <option value="rejected" ${user.rawStatus==='rejected'?'selected':''}>Rejected</option>
+          <option value="suspended" ${user.rawStatus==='suspended'?'selected':''}>Suspended</option>
+        </select></label>
+      </div>
+
+      <div class="row" style="margin-top:20px;justify-content:flex-end">
+        <button class="btn ghost" onclick="this.closest('dialog').close()">Cancel</button>
+        <button class="btn" id="m-save">Save Changes</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.showModal();
+
+    // Save handler
+    document.getElementById('m-save').onclick = async () => {
+      const updates = {
+        display_name: document.getElementById('m-name').value,
+        phone: document.getElementById('m-phone').value,
+        country: document.getElementById('m-country').value,
+        city: document.getElementById('m-city').value,
+        role: document.getElementById('m-role').value,
+        status: document.getElementById('m-status').value
+      };
+
+      document.getElementById('m-save').disabled = true;
+      document.getElementById('m-save').textContent = 'Saving...';
+
+      const { error } = await _supabase.from('profiles').update(updates).eq('id', user.id);
+      
+      if (error) {
+        alert("Error saving: " + error.message);
+        document.getElementById('m-save').disabled = false;
+        document.getElementById('m-save').textContent = 'Save Changes';
+      } else {
+        modal.close();
+        await loadData();
+        renderUI();
+      }
+    };
+  };
+
+  // 6. Render UI
   function renderUI() {
     const view = location.hash ? location.hash.slice(1) : 'overview';
     document.getElementById('title').textContent = view.charAt(0).toUpperCase() + view.slice(1);
     const container = document.getElementById('view');
     
-    // Set Live Banner
     const banner = document.getElementById('banner');
     if(banner) {
       banner.textContent = "Live Database: Showing real users and activity.";
@@ -77,21 +150,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(toggle) toggle.style.display = 'none';
 
     if (view === 'overview') {
-      // Calculate Stats
       const totalUsers = U.length;
       const pending = U.filter(u => u.appr === 'pending').length;
       const active = U.filter(u => u.appr === 'accepted').length;
-      
-      // Get Top Movers (sorted by absolute % change)
-      const topMovers = Object.entries(COINS)
-        .map(([id, c]) => ({ id, ...c }))
-        .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
-        .slice(0, 4); // Top 4 movers
-
-      // Recent Users (top 4)
+      const topMovers = Object.entries(COINS).map(([id, c]) => ({ id, ...c })).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 4);
       const recentUsers = U.slice(0, 4);
-
-      // Recent Activities (mix of user registrations)
       const recentActs = U.slice(0, 5).map(u => ({
         time: u.joined,
         text: `<b>${u.name}</b> submitted an application`,
@@ -104,36 +167,24 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="kpi"><span>Pending Approvals</span><b>${pending}</b></div>
           <div class="kpi"><span>Active Traders</span><b>${active}</b></div>
         </div>
-
         <div class="two">
-          <!-- MARKET TRENDS -->
           <div class="card">
-            <div class="bar" style="margin-bottom:12px">
-              <h2 style="margin:0">Market Trends (Top Movers)</h2>
-              <a href="#markets" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a>
-            </div>
+            <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Market Trends</h2><a href="#markets" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a></div>
             <div class="tw">
               <table>
                 <tr><th>Coin</th><th>Price</th><th>24h Change</th></tr>
                 ${topMovers.map(c => `
                   <tr>
-                    <td><b>${c.name}</b> (${c.symbol})</td>
+                    <td><b>${c.name}</b></td>
                     <td>$${c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2})}</td>
-                    <td class="${c.change >= 0 ? 'up' : 'dn'}">
-                      ${c.change >= 0 ? '▲' : '▼'} ${Math.abs(c.change).toFixed(2)}%
-                    </td>
+                    <td class="${c.change >= 0 ? 'up' : 'dn'}">${c.change >= 0 ? '▲' : '▼'} ${Math.abs(c.change).toFixed(2)}%</td>
                   </tr>
                 `).join('')}
               </table>
             </div>
           </div>
-
-          <!-- RECENT USERS -->
           <div class="card">
-            <div class="bar" style="margin-bottom:12px">
-              <h2 style="margin:0">Recent Users</h2>
-              <a href="#users" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a>
-            </div>
+            <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Recent Users</h2><a href="#users" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a></div>
             <div class="tw">
               <table>
                 <tr><th>Name</th><th>Email</th><th>Status</th></tr>
@@ -148,8 +199,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
           </div>
         </div>
-
-        <!-- RECENT ACTIVITY -->
         <div class="card">
           <h2>Recent Activity</h2>
           <ul class="plain" style="list-style:none;padding:0">
@@ -179,6 +228,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <td>
                     <button class="btn sm" onclick="decide('${u.id}', 'approved')">Approve</button>
                     <button class="btn danger sm" onclick="decide('${u.id}', 'rejected')">Decline</button>
+                    <button class="btn ghost sm" onclick="openManageUser('${u.id}')">Manage</button>
                   </td>
                 </tr>
               `).join('') : '<tr><td colspan="4">No pending applications.</td></tr>'}
@@ -187,21 +237,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
     } else if (view === 'users') {
-      const approved = U.filter(u => u.appr === 'accepted');
       container.innerHTML = `
         <div class="card">
-          <h2>Approved Users (${approved.length})</h2>
+          <h2>All Users (${U.length})</h2>
           <div class="tw">
             <table>
-              <tr><th>Name</th><th>Email</th><th>Date Joined</th><th>Status</th></tr>
-              ${approved.length ? approved.map(u => `
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+              ${U.length ? U.map(u => `
                 <tr>
                   <td><b>${u.name}</b></td>
                   <td>${u.email}</td>
-                  <td>${new Date(u.joined).toLocaleDateString()}</td>
-                  <td><span class="pill active">Active</span></td>
+                  <td><span class="pill" style="border-color:#444">${u.role.toUpperCase()}</span></td>
+                  <td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td>
+                  <td>
+                    <button class="btn sm" onclick="openManageUser('${u.id}')">Manage User</button>
+                  </td>
                 </tr>
-              `).join('') : '<tr><td colspan="4">No approved users yet.</td></tr>'}
+              `).join('') : '<tr><td colspan="5">No users found.</td></tr>'}
             </table>
           </div>
         </div>
@@ -236,7 +288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 6. Event Handlers
+  // 7. Event Handlers
   window.decide = async (id, status) => {
     await _supabase.from('profiles').update({ status }).eq('id', id);
     await loadData();
@@ -251,7 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   window.addEventListener('hashchange', renderUI);
 
-  // 7. Initialize
+  // 8. Initialize
   await loadData();
   await fetchPrices(); 
   renderUI();
