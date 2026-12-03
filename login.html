@@ -6,137 +6,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Log in – Aries Corp</title>
 <style>
-:root{--ink:#161616;--deep:#013F32;--lime:#E7FE25;--paper:#FDFDFD;--muted:#5c5c5c;--line:#d6d6d6;
+:root{--ink:#161616;--deep:#013F32;--lime:#E7FE25;--paper:#FDFDFD;--muted:#5c5c5c;--line:#e6e6e6;
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{color-scheme:dark}
-body{margin:0;min-height:100vh;color:var(--paper);font:400 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased;
-display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+body{margin:0;min-height:100vh;color:var(--paper);font:400 1rem/1.5 var(--sans);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
 padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
-background:radial-gradient(110% 50% at 90% 0%,rgba(231,254,37,.14),transparent 62%),radial-gradient(90% 50% at 0% 10%,rgba(1,63,50,.9),transparent 62%),var(--ink)}
+background:radial-gradient(110% 50% at 90% 0%,rgba(231,254,37,.14),transparent 60%),radial-gradient(90% 40% at 0% 0%,rgba(1,63,50,.75),transparent 60%),var(--ink)}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .top a:focus-visible,.below a:focus-visible{outline-color:var(--lime)}
 .top{width:min(420px,100%);display:flex;justify-content:space-between;align-items:center}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;text-decoration:none;letter-spacing:-.01em}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;text-decoration:none}
 .logo i{width:30px;height:30px;border-radius:10px;background:var(--lime);display:inline-block}
 .top .back{color:#cfcfcf;font-size:.9rem;text-decoration:none}.top .back:hover{color:var(--paper)}
-.card{width:min(420px,100%);background:var(--paper);color:var(--ink);border-radius:28px;padding:30px 26px 26px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
-h1{margin:0 0 8px;font-size:1.9rem;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-.sub{margin:0 0 22px;color:var(--muted)}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;font:500 1rem var(--sans);cursor:pointer}
-.gbtn:hover{border-color:var(--deep)}
-.or{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--muted);font-size:.8rem;letter-spacing:.08em}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-label{display:block;font-weight:500;font-size:.92rem;margin:0 0 16px}
-input[type=email],input[type=password],input[type=text]{display:block;width:100%;margin-top:6px;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:400 1rem var(--sans)}
-input:focus{border-color:var(--deep)}
-.pw{position:relative}.pw input{padding-right:70px}
-.pw button{position:absolute;right:6px;bottom:6px;height:36px;padding:0 12px;border:0;background:transparent;color:var(--deep);font:500 .85rem var(--sans);cursor:pointer;border-radius:10px}
-.chk{display:flex;align-items:center;gap:10px;font-weight:400}
-.chk input{width:22px;height:22px;margin:0;accent-color:var(--deep)}
-.go{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--lime);color:var(--ink);font:600 1rem var(--sans);cursor:pointer}
+.card{width:min(420px,100%);background:var(--paper);color:var(--ink);border-radius:26px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+h1{margin:0 0 8px;font-size:1.7rem;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.sub{margin:0 0 22px;color:var(--muted);font-size:.92rem}
+label{display:block;font-weight:500;font-size:.92rem;margin:0 0 14px}
+input{display:block;width:100%;margin-top:6px;background:#fff;color:var(--ink);border:1px solid #cfcfcf;border-radius:12px;padding:12px;font:inherit}
+input:focus{border-color:var(--deep);outline:none}
+.go{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--lime);color:var(--ink);font:600 1rem var(--sans);cursor:pointer;margin-top:8px}
 .go:hover{background:#F2FF70}.go:disabled{opacity:.6;cursor:wait}
-#msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem}
+#msg{min-height:1.4em;margin:12px 0 0;font-size:.92rem;text-align:center}
 #msg.err{color:#C42727}#msg.warn{color:#8a5200}#msg.ok{color:var(--deep)}
-.alt{margin:18px 0 0;font-size:.95rem;color:var(--muted)}
-.alt button{border:0;background:none;padding:0;font:600 .95rem var(--sans);color:var(--deep);text-decoration:underline;cursor:pointer}
-.alt a{color:var(--deep)}
-.note{margin:16px 0 0;padding:12px 14px;background:#f1f4e0;border-radius:12px;font-size:.82rem;color:#3d4a00}
+.alt{margin:18px 0 0;font-size:.95rem;color:var(--muted);text-align:center}
+.alt button{border:0;background:none;padding:0;font:600 .95rem var(--sans);color:var(--deep);cursor:pointer;text-decoration:underline}
 .below{width:min(420px,100%);font-size:.82rem;color:#bdbdbd;text-align:center}
 .below a{color:var(--paper)}
 [hidden]{display:none!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 </head>
 <body>
-<div class="top"><a class="logo" href="index.html"><i></i>Aries Corp</a><a class="back" href="index.html">Back to home</a></div>
+<div class="top">
+  <a class="logo" href="index.html"><i></i>Aries Corp</a>
+  <a class="back" href="index.html">Back to home</a>
+</div>
 
-<main class="card">
-  <h1 id="h">Welcome back</h1>
-  <p class="sub">Every new account starts with $0.99 in play money. Nothing here is real money.</p>
+<div class="card">
+  <h1 id="form-title">Create your account</h1>
+  <p class="sub" id="form-sub">Join Aries Corp. All accounts are reviewed before access is granted.</p>
+  
+  <form id="auth-form">
+    <!-- Signup Only Fields -->
+    <div id="signup-fields" hidden>
+      <label>Legal Name<input type="text" id="legal-name" placeholder="Jane Doe" required></label>
+      <label>Contact Number<input type="tel" id="phone" placeholder="+1 234 567 8900" required></label>
+      
+      <div class="grid2">
+        <label>Date of Birth<input type="date" id="dob" required></label>
+        <label>Country<input type="text" id="country" placeholder="Country" required></label>
+      </div>
+      <label>City<input type="text" id="city" placeholder="City" required></label>
+    </div>
 
-  <button class="gbtn" id="g" type="button">
-    <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-    Continue with Google
-  </button>
+    <!-- Shared Fields -->
+    <label>Email<input type="email" id="email" placeholder="you@example.com" required></label>
+    <label>Password<input type="password" id="password" placeholder="Min. 8 characters" required></label>
+    
+    <div id="confirm-password-wrap" hidden>
+      <label>Confirm Password<input type="password" id="confirm-password" placeholder="Repeat password" required></label>
+    </div>
 
-  <div class="or" aria-hidden="true">OR</div>
+    <button type="submit" id="submit-btn" class="go">Create account</button>
+    <p id="msg" role="alert"></p>
+  </form>
 
-  <div id="f">
-    <label for="em">Email<input id="em" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
-    <label for="pw">Password
-      <span class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="show" aria-pressed="false" aria-label="Show password">Show</button></span>
-    </label>
-    <label class="chk" id="agew" hidden><input id="age" type="checkbox"> I confirm I am 18 or older</label>
-    <button class="go" id="go" type="button">Sign in</button>
-    <p id="msg" role="status" aria-live="polite"></p>
-  </div>
+  <p class="alt" id="toggle-text">Already have an account? <button type="button" id="toggle-btn">Sign in</button></p>
+</div>
 
-  <p class="alt" id="forgotw"><button type="button" id="forgot">Forgot your password?</button></p>
-  <p class="alt"><span id="altt">New here?</span> <button type="button" id="sw">Create an account</button></p>
-
-  <p class="note">Demo mode: this site has no server yet, so passwords are not checked or stored. Signing in only sets up a practice profile in this browser.</p>
-</main>
-
-<p class="below">By continuing you agree to the <a href="legal.html#terms">Terms</a> and <a href="legal.html#privacy">Privacy notice</a>. <a href="legal.html#risk">Read the risk disclosure</a>.</p>
+<div class="below">
+  By continuing you agree to the <a href="legal.html#terms">Terms</a> and <a href="legal.html#privacy">Privacy notice</a>. Read the <a href="legal.html#risk">risk disclosure</a>.
+</div>
 
 <script>
-/* Paste your Google OAuth client ID here to switch on Continue with Google.
-   Create one at console.cloud.google.com > APIs & Services > Credentials,
-   and add your GitHub Pages address as an authorised JavaScript origin. */
-const GOOGLE_CLIENT_ID="";
+document.addEventListener('DOMContentLoaded', () => {
+  let isSignUpMode = true; // Default to Create Account
+  
+  const form = document.querySelector('#auth-form');
+  const title = document.querySelector('#form-title');
+  const sub = document.querySelector('#form-sub');
+  const submitBtn = document.querySelector('#submit-btn');
+  const toggleBtn = document.querySelector('#toggle-btn');
+  const toggleText = document.querySelector('#toggle-text');
+  const msg = document.querySelector('#msg');
+  
+  const signupFields = document.querySelector('#signup-fields');
+  const confirmWrap = document.querySelector('#confirm-password-wrap');
 
-const $=s=>document.querySelector(s);
-let signup=false;
-const msg=(t,c)=>{const m=$("#msg");m.textContent=t;m.className=c||""};
+  // Handle toggling between Sign In and Sign Up
+  toggleBtn.addEventListener('click', () => {
+    isSignUpMode = !isSignUpMode;
+    msg.textContent = "";
+    
+    if (isSignUpMode) {
+      title.textContent = "Create your account";
+      sub.textContent = "Join Aries Corp. All accounts are reviewed before access is granted.";
+      submitBtn.textContent = "Create account";
+      toggleText.innerHTML = 'Already have an account? <button type="button" id="toggle-btn">Sign in</button>';
+      signupFields.hidden = false;
+      confirmWrap.hidden = false;
+      // Rebind toggle button
+      document.querySelector('#toggle-btn').addEventListener('click', arguments.callee);
+    } else {
+      title.textContent = "Welcome back";
+      sub.textContent = "Sign in to access your trading dashboard.";
+      submitBtn.textContent = "Sign in";
+      toggleText.innerHTML = 'New here? <button type="button" id="toggle-btn">Create an account</button>';
+      signupFields.hidden = true;
+      confirmWrap.hidden = true;
+      // Rebind toggle button
+      document.querySelector('#toggle-btn').addEventListener('click', arguments.callee);
+    }
+  });
 
-function mode(s){
-  signup=s;
-  $("#h").textContent=s?"Create your account":"Welcome back";
-  $("#go").textContent=s?"Create account":"Sign in";
-  $("#altt").textContent=s?"Already have an account?":"New here?";
-  $("#sw").textContent=s?"Sign in":"Create an account";
-  $("#agew").hidden=!s;$("#forgotw").hidden=s;
-  $("#pw").autocomplete=s?"new-password":"current-password";
-  msg("");
-}
-function finish(u){
-  const name=(u.name||u.email.split("@")[0]).slice(0,60);
-  try{localStorage.setItem("aries.session",JSON.stringify({email:u.email,name,via:u.via,t:Date.now()}))}
-  catch(e){return msg("Your browser is blocking storage, so sign-in cannot be saved. Allow site data and try again.","err")}
-  msg("Signed in. Opening your practice account…","ok");
-  location.href="app.html";
-}
-function submit(){
-  const e=$("#em").value.trim(),p=$("#pw").value;
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return msg("Enter a valid email address.","err");
-  if(!p)return msg("Enter your password.","err");
-  if(signup){
-    if(p.length<8)return msg("Choose a password with at least 8 characters.","err");
-    if(!$("#age").checked)return msg("Please confirm you are 18 or older.","err");
-  }
-  finish({email:e,via:"email"});
-}
-$("#go").onclick=submit;
-["#em","#pw"].forEach(s=>$(s).addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();submit()}}));
-$("#sw").onclick=()=>mode(!signup);
-$("#show").onclick=()=>{const h=$("#pw").type==="password";$("#pw").type=h?"text":"password";$("#show").textContent=h?"Hide":"Show";$("#show").setAttribute("aria-pressed",h);$("#show").setAttribute("aria-label",h?"Hide password":"Show password")};
-$("#forgot").onclick=()=>msg("Password reset needs the full version of the app with a server. For now, create a new demo account.","warn");
+  // Handle Form Submission
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation(); // Prevent old demo logic
+    
+    const email = document.querySelector('#email').value.trim();
+    const password = document.querySelector('#password').value;
+    
+    msg.className = "";
+    msg.textContent = "Processing...";
+    submitBtn.disabled = true;
 
-/* Google sign-in (Google Identity Services, popup flow) */
-if(GOOGLE_CLIENT_ID){const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;document.head.appendChild(s)}
-$("#g").onclick=()=>{
-  if(!GOOGLE_CLIENT_ID)return msg("Google sign-in is not set up yet. Add your Google client ID near the top of the script in login.html.","warn");
-  if(!(window.google&&google.accounts&&google.accounts.oauth2))return msg("Google is still loading. Try again in a moment.","warn");
-  google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:"openid email profile",
-    callback:async t=>{
-      if(t.error)return msg("Google sign-in was cancelled or failed. Please try again.","err");
-      try{const r=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+t.access_token}});
-        const u=await r.json();if(!u.email)throw 0;finish({email:u.email,name:u.name,via:"google"})}
-      catch(e){msg("We could not read your Google account details. Please try again.","err")}
-    }}).requestAccessToken();
-};
-mode(location.hash==="#signup");
+    if (isSignUpMode) {
+      const legalName = document.querySelector('#legal-name').value.trim();
+      const phone = document.querySelector('#phone').value.trim();
+      const dob = document.querySelector('#dob').value;
+      const country = document.querySelector('#country').value.trim();
+      const city = document.querySelector('#city').value.trim();
+      const confirmPassword = document.querySelector('#confirm-password').value;
+
+      if (password !== confirmPassword) {
+        msg.className = "err";
+        msg.textContent = "Passwords do not match.";
+        submitBtn.disabled = false;
+        return;
+      }
+
+      if (password.length < 8) {
+        msg.className = "err";
+        msg.textContent = "Password must be at least 8 characters.";
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const { data, error } = await _supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: { 
+          data: { 
+            display_name: legalName,
+            phone: phone,
+            dob: dob,
+            country: country,
+            city: city
+          } 
+        }
+      });
+
+      if (error) {
+        msg.className = "err";
+        msg.textContent = "Signup error: " + error.message;
+      } else {
+        msg.className = "ok";
+        msg.textContent = "Account created! Please wait for admin approval before logging in.";
+        form.reset();
+      }
+    } else {
+      const { data, error } = await _supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
+
+      if (error) {
+        msg.className = "err";
+        msg.textContent = "Login error: " + error.message;
+      } else {
+        msg.className = "ok";
+        msg.textContent = "Success! Redirecting...";
+        window.location.href = 'app.html';
+      }
+    }
+    
+    submitBtn.disabled = false;
+  });
+});
 </script>
 </body>
 </html>

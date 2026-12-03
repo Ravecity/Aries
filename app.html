@@ -160,11 +160,13 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
 }
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .6s cubic-bezier(.2,.7,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(24px)}}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 </head>
 <body>
 <main>
 <div class="top">
-  <a class="who" href="#profile" aria-label="Your profile"><span class="av" id="uA" aria-hidden="true">JD</span><span><span id="uN">John Doe</span><small>Practice account · play money</small></span></a>
+  <a class="who" href="#profile" aria-label="Your profile"><span class="av" id="uA" aria-hidden="true">JD</span><span><span id="uN">John Doe</span><small>Trading Account</small></span></a>
   <a class="ib" href="#history" aria-label="Transaction history" title="Transaction history"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v14M7 4L3 8M7 4l4 4M17 20V6M17 20l-4-4M17 20l4-4"/></svg></a>
 </div>
 
@@ -248,7 +250,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
 
 <section id="profile" hidden>
  <div class="tut">
-  <div class="ph"><span class="av big" id="pA" aria-hidden="true">JD</span><div><b id="pN">John Doe</b><span class="s" id="pE">No email added</span><span class="tg">Practice account · play money</span></div></div>
+  <div class="ph"><span class="av big" id="pA" aria-hidden="true">JD</span><div><b id="pN">John Doe</b><span class="s" id="pE">No email added</span><span class="tg">Trading Account</span></div></div>
 
   <div class="card"><h2>Account</h2>
    <p class="mut" id="acs" style="margin:0 0 14px"></p>
@@ -308,7 +310,7 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
  </div>
 </section>
 
-<footer><span id="sbn"></span> All money here is virtual. This is a practice tool, not a real exchange, and nothing is financial advice. Practice results do not predict real results. <a href="legal.html#risk">Risk disclosure</a> · <a href="legal.html#terms">Terms</a> · <a href="legal.html#privacy">Privacy</a> · <a href="legal.html#ai">AI tutor disclaimer</a> · <a href="index.html">Home</a></footer>
+<footer><span id="sbn"></span> All trading involves risk. Past performance does not guarantee future results. Practice results do not predict real results. <a href="legal.html#risk">Risk disclosure</a> · <a href="legal.html#terms">Terms</a> · <a href="legal.html#privacy">Privacy</a> · <a href="legal.html#ai">AI tutor disclaimer</a> · <a href="index.html">Home</a></footer>
 </main>
 
 <dialog id="fd" aria-labelledby="fh">
@@ -569,5 +571,7 @@ $("#dd").onclick=()=>{if(!confirm("Delete all your practice data from this brows
 function route(){const v=(location.hash||"#portfolio").slice(1);document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==v);document.querySelectorAll("nav a").forEach(a=>a.setAttribute("aria-current",a.hash==="#"+v?"page":"false"))}
 addEventListener("hashchange",route);route();sets();prof();chat();render();feed();setInterval(feed,6e4);
 </script>
+<script src="auth-app.js"></script>
+<script src="auth-app.js"></script>
 </body>
 </html>
