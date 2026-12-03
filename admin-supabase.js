@@ -10,23 +10,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // 2. Wait for admin.html's internal script to finish, then hijack its data
-  setTimeout(async () => {
-    // Fetch REAL data from Supabase
-    const { data: profiles } = await _supabase.from('profiles').select('*').order('created_at', { ascending: false });
-    const { data: trades } = await _supabase.from('trades').select('*');
+  // 2. Global State
+  let U = [];
 
-    const realUsers = (profiles || []).map(p => {
-      // Find this user's real trades
-      const userTrades = (trades || []).filter(t => t.user_id === p.id).map(t => ({
-        t: new Date(t.created_at).getTime(),
-        id: t.coin_id,
-        side: t.side,
-        qty: t.quantity,
-        p: t.price,
-        fee: t.fee
-      }));
-
+  // 3. Fetch Real Data
+  async function loadData() {
+    const { data: profiles, error } = await _supabase.from('profiles').select('*').order('created_at', { ascending: false });
+    if (error) console.error(error);
+    
+    U = (profiles || []).map(p => {
       let uiStatus = 'pending';
       if (p.status === 'approved') uiStatus = 'accepted';
       if (p.status === 'rejected') uiStatus = 'declined';
@@ -36,53 +28,86 @@ document.addEventListener('DOMContentLoaded', async () => {
         name: p.display_name || 'Unknown User',
         email: p.email,
         joined: new Date(p.created_at).getTime(),
-        last: new Date(p.created_at).getTime(), 
-        method: 'email',
-        age: true,
-        start: 0.99, cash: 0.99, flow: 0, hold: {}, trades: userTrades, funds: [], chatQ: 0,
-        appr: uiStatus,
-        apprInfo: { reason: '', by: 'Admin' }
+        appr: uiStatus
       };
     });
+  }
 
-    // 3. Force the page to use our real data
-    window.U = realUsers;
-    window.sample = () => realUsers;
-    window.localUsers = () => realUsers;
-    window.SRC = "real";
-
-    // 4. Override the page rendering function to fix the banner and hide the toggle
-    const originalShow = window.show;
-    window.show = function() {
-      if (originalShow) originalShow();
-      
-      const banner = document.getElementById('banner');
-      if (banner) {
-        banner.textContent = "Live Database: Showing real users and activity.";
-        banner.style.background = "rgba(32, 146, 97, 0.2)";
-        banner.style.borderColor = "#209261";
-        banner.style.color = "#a7f3d0";
-      }
-      const toggle = document.querySelector('.seg');
-      if (toggle) toggle.style.display = 'none';
-    };
-
-    // 5. Trigger the redraw
-    if (typeof window.load === 'function') window.load();
-    if (typeof window.show === 'function') window.show();
-  }, 100); // 100ms delay ensures the fake data loads first, then we instantly replace it
-
-  // 6. Override Approve/Decline to save to DB
-  window.decide = async function(ids, action, reason, msg) {
-    let dbStatus = 'pending';
-    if (action === 'accepted') dbStatus = 'approved';
-    if (action === 'declined') dbStatus = 'rejected';
+  // 4. Render UI
+  function renderUI() {
+    const view = location.hash ? location.hash.slice(1) : 'overview';
+    document.getElementById('title').textContent = view.charAt(0).toUpperCase() + view.slice(1);
+    const container = document.getElementById('view');
     
-    for (let id of ids) {
-      await _supabase.from('profiles').update({ status: dbStatus }).eq('id', id);
+    // UI Banner
+    const banner = document.getElementById('banner');
+    if(banner) {
+      banner.textContent = "Live Database: Showing real users and activity.";
+      banner.style.background = "rgba(32, 146, 97, 0.2)";
+      banner.style.borderColor = "#209261";
+      banner.style.color = "#a7f3d0";
     }
-    
-    // Refresh page data
-    window.location.reload(); 
+    const toggle = document.querySelector('.seg');
+    if(toggle) toggle.style.display = 'none';
+
+    if (view === 'applications') {
+      const pending = U.filter(u => u.appr === 'pending');
+      container.innerHTML = `
+        <div class="card">
+          <h2>Pending Applications (${pending.length})</h2>
+          <div class="tw">
+            <table>
+              <tr><th>Name</th><th>Email</th><th>Date Joined</th><th>Actions</th></tr>
+              ${pending.length ? pending.map(u => `
+                <tr>
+                  <td><b>${u.name}</b></td>
+                  <td>${u.email}</td>
+                  <td>${new Date(u.joined).toLocaleDateString()}</td>
+                  <td>
+                    <button class="btn sm" onclick="decide('${u.id}', 'approved')">Approve</button>
+                    <button class="btn danger sm" onclick="decide('${u.id}', 'rejected')">Decline</button>
+                  </td>
+                </tr>
+              `).join('') : '<tr><td colspan="4">No pending applications.</td></tr>'}
+            </table>
+          </div>
+        </div>
+      `;
+    } else if (view === 'users') {
+      const approved = U.filter(u => u.appr === 'accepted');
+      container.innerHTML = `
+        <div class="card">
+          <h2>Approved Users (${approved.length})</h2>
+          <div class="tw">
+            <table>
+              <tr><th>Name</th><th>Email</th><th>Date Joined</th><th>Status</th></tr>
+              ${approved.map(u => `
+                <tr>
+                  <td><b>${u.name}</b></td>
+                  <td>${u.email}</td>
+                  <td>${new Date(u.joined).toLocaleDateString()}</td>
+                  <td><span class="pill active">Active</span></td>
+                </tr>
+              `).join('')}
+            </table>
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `<div class="card"><h2>Welcome to the Admin Console</h2><p>Select a tab on the left to manage your platform.</p></div>`;
+    }
+  }
+
+  // 5. Handle Approvals
+  window.decide = async (id, status) => {
+    await _supabase.from('profiles').update({ status }).eq('id', id);
+    await loadData();
+    renderUI();
   };
+
+  window.addEventListener('hashchange', renderUI);
+
+  // 6. Initialize
+  await loadData();
+  renderUI();
 });
