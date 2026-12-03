@@ -10,7 +10,7 @@
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{color-scheme:dark}
-body{margin:0;min-height:100vh;color:var(--paper);font:400 1rem/1.5 var(--sans);
+body{margin:0;min-height:100vh;color:var(--paper);font:400 1rem/1.5 var(--sans); 
 display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
 padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
 background:radial-gradient(110% 50% at 90% 0%,rgba(231,254,37,.14),transparent 60%),radial-gradient(90% 40% at 0% 0%,rgba(1,63,50,.75),transparent 60%),var(--ink)}
@@ -53,8 +53,8 @@ input:focus{border-color:var(--deep);outline:none}
   
   <form id="auth-form">
     <!-- Signup Only Fields -->
-    <div id="signup-fields" hidden>
-      <label>Legal Name<input type="text" id="legal-name" placeholder="Jane Doe" required></label>
+    <div id="signup-fields">
+      <label>Full Legal Name<input type="text" id="legal-name" placeholder="Jane Doe" required></label>
       <label>Contact Number<input type="tel" id="phone" placeholder="+1 234 567 8900" required></label>
       
       <div class="grid2">
@@ -68,7 +68,7 @@ input:focus{border-color:var(--deep);outline:none}
     <label>Email<input type="email" id="email" placeholder="you@example.com" required></label>
     <label>Password<input type="password" id="password" placeholder="Min. 8 characters" required></label>
     
-    <div id="confirm-password-wrap" hidden>
+    <div id="confirm-password-wrap">
       <label>Confirm Password<input type="password" id="confirm-password" placeholder="Repeat password" required></label>
     </div>
 
@@ -85,21 +85,22 @@ input:focus{border-color:var(--deep);outline:none}
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  let isSignUpMode = true; // Default to Create Account
+  let isSignUpMode = true; // Starts in Create Account mode
   
   const form = document.querySelector('#auth-form');
   const title = document.querySelector('#form-title');
   const sub = document.querySelector('#form-sub');
   const submitBtn = document.querySelector('#submit-btn');
-  const toggleBtn = document.querySelector('#toggle-btn');
   const toggleText = document.querySelector('#toggle-text');
   const msg = document.querySelector('#msg');
   
   const signupFields = document.querySelector('#signup-fields');
   const confirmWrap = document.querySelector('#confirm-password-wrap');
 
-  // Handle toggling between Sign In and Sign Up
-  toggleBtn.addEventListener('click', () => {
+  // Handle toggling using Event Delegation (bulletproof)
+  toggleText.addEventListener('click', (e) => {
+    if (e.target.id !== 'toggle-btn') return;
+    
     isSignUpMode = !isSignUpMode;
     msg.textContent = "";
     
@@ -110,8 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleText.innerHTML = 'Already have an account? <button type="button" id="toggle-btn">Sign in</button>';
       signupFields.hidden = false;
       confirmWrap.hidden = false;
-      // Rebind toggle button
-      document.querySelector('#toggle-btn').addEventListener('click', arguments.callee);
+      // Make signup fields required again
+      document.querySelectorAll('#signup-fields input, #confirm-password').forEach(i => i.required = true);
     } else {
       title.textContent = "Welcome back";
       sub.textContent = "Sign in to access your trading dashboard.";
@@ -119,15 +120,15 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleText.innerHTML = 'New here? <button type="button" id="toggle-btn">Create an account</button>';
       signupFields.hidden = true;
       confirmWrap.hidden = true;
-      // Rebind toggle button
-      document.querySelector('#toggle-btn').addEventListener('click', arguments.callee);
+      // Remove required attribute to prevent HTML5 validation errors on hidden fields
+      document.querySelectorAll('#signup-fields input, #confirm-password').forEach(i => i.required = false);
     }
   });
 
   // Handle Form Submission
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    e.stopImmediatePropagation(); // Prevent old demo logic
+    e.stopImmediatePropagation();
     
     const email = document.querySelector('#email').value.trim();
     const password = document.querySelector('#password').value;
