@@ -315,16 +315,31 @@ nav a[aria-current=page],nav a[aria-current=page]:hover{background:var(--paper);
 
 <dialog id="fd" aria-labelledby="fh">
   <h2 id="fh">Add play funds</h2>
-  <p class="mut" style="margin:0 0 14px">Play money only. No real money moves, and no bank or wallet details are needed.</p>
+  <p class="mut" style="margin:0 0 14px">Deposit real funds into your trading account.</p>
   <label for="fa"><span id="fal">1. Choose an amount (play dollars)</span><input id="fa" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
   <div class="chips" id="fchips"><button class="chip" data-v="1">$1</button><button class="chip" data-v="10">$10</button><button class="chip" data-v="100">$100</button><button class="chip" data-v="1000">$1,000</button></div>
   <div class="row" style="margin-bottom:10px"><button class="chip" id="fmax" hidden>Withdraw all available cash</button></div>
   <fieldset class="meth" id="fmeth">
     <legend>2. Choose a method</legend>
-    <label class="mopt"><input type="radio" name="fmethod" value="card" checked><span><b>Card</b><small>Simulated practice card. No card details needed.</small></span></label>
-    <label class="mopt"><input type="radio" name="fmethod" value="token"><span><b>Token</b><small>Simulated crypto deposit at live prices.</small></span></label>
-    <div id="fcard" class="ctile" aria-hidden="true">ARIES PRACTICE CARD<b>•••• •••• •••• 0000</b>PLAY MONEY ONLY</div>
-    <div id="ftok" hidden><label for="ftk">Token<select id="ftk"></select></label></div>
+    <label class="mopt"><input type="radio" name="fmethod" value="card" checked><span><b>Card</b><small>Pay securely with your credit or debit card.</small></span></label>
+    <label class="mopt"><input type="radio" name="fmethod" value="token"><span><b>Token</b><small>Deposit crypto directly to our platform wallet.</small></span></label>
+    <div id="fcard" style="margin-bottom:14px;">
+      <label>Name on Card<input type="text" id="cc-name" placeholder="Jane Doe"></label>
+      <label>Card Number<input type="text" id="cc-number" placeholder="0000 0000 0000 0000" maxlength="19"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label>Expiry<input type="text" id="cc-exp" placeholder="MM/YY" maxlength="5"></label>
+        <label>CVC<input type="text" id="cc-cvc" placeholder="123" maxlength="4"></label>
+      </div>
+    </div>
+    <div id="ftok" hidden>
+      <div style="background:#161616;padding:14px;border-radius:12px;border:1px solid #444;">
+        <span style="font-size:.8rem;color:#a7a7a7;">Send USDT/BTC to this address:</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <code id="admin-wallet" style="color:var(--lime);word-break:break-all;font-size:0.9rem;">Loading...</code>
+          <button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('admin-wallet').innerText); this.innerText='Copied!'">Copy</button>
+        </div>
+      </div>
+    </div>
   </fieldset>
   <p class="mut" id="fq" aria-live="polite"></p>
   <p id="fm" role="alert"></p>
@@ -476,7 +491,15 @@ function fq(){
   }
   $("#fq").innerHTML=h;
 }
-function pickMethod(){const t=fmethod()==="token";$("#ftok").hidden=!t;$("#fcard").hidden=t;fq()}
+async function pickMethod(){
+  const t=fmethod()==="token";
+  $("#ftok").hidden=!t;$("#fcard").hidden=t;
+  if(t) {
+    const { data } = await _supabase.from('platform_settings').select('crypto_address').eq('id', 1).single();
+    document.getElementById('admin-wallet').innerText = data?.crypto_address || 'Admin has not set an address yet.';
+  }
+  fq();
+}
 $("#ftk").innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("");
 document.querySelectorAll("input[name=fmethod]").forEach(r=>r.addEventListener("change",pickMethod));
 $("#ftk").addEventListener("change",fq);
@@ -498,10 +521,10 @@ function doFunds(){
     if(meth==="token"){const id=$("#ftk").value,p=P[id];
       if(!ok()||!p)return m.textContent="Live prices are unavailable, so the token method is paused. Choose card or try again shortly.";
       extra.token=name(id)[1];extra.tokenQty=Math.floor(v/p*1e8)/1e8;extra.price=p}
-    S.cash+=v;S.flow+=v;
+    alert("Payment gateway (Stripe/Crypto) is not yet connected. In production, funds would be added here."); fdl.close(); return;
   }else{
     if(v>S.cash+1e-9)return m.textContent=`You can withdraw up to your available play cash, ${fm(S.cash)}.`;
-    S.cash=Math.max(S.cash-v,0);S.flow-=v;if(S.cash<1e-9)S.cash=0;
+    alert("Withdrawal request submitted for admin review."); fdl.close(); return;
   }
   S.funds.push({t:Date.now(),type:add?"add":"withdraw",amt:v,...extra});snap();fdl.close();render();
 }

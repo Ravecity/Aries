@@ -21,7 +21,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     "usd-coin": { symbol: "USDC", name: "USD Coin", price: 0, change: 0 }
   };
 
-  // Helper for formatting money
   const fm = (n) => "$" + Number(n || 0).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
   // 3. Fetch Live Prices
@@ -52,22 +51,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (p.status === 'suspended') uiStatus = 'suspended';
 
       return {
-        id: p.id,
-        name: p.display_name || 'Unknown User',
-        email: p.email,
-        phone: p.phone || '',
-        country: p.country || '',
-        city: p.city || '',
-        role: p.role || 'user',
-        rawStatus: p.status,
-        cash: p.cash || 0, // NEW: Fetch the cash balance
-        joined: new Date(p.created_at).getTime(),
-        appr: uiStatus
+        id: p.id, name: p.display_name || 'Unknown User', email: p.email,
+        phone: p.phone || '', country: p.country || '', city: p.city || '',
+        role: p.role || 'user', rawStatus: p.status, cash: p.cash || 0,
+        joined: new Date(p.created_at).getTime(), appr: uiStatus
       };
     });
   }
 
-  // 5. Manage User Modal (Includes Balance)
+  // 5. Manage User Modal
   window.openManageUser = (id) => {
     const user = U.find(u => u.id === id);
     if(!user) return;
@@ -95,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <label>Role<select id="m-role">
-          <option value="user" ${user.role==='user'?'selected':''}>User</option>
+          <option value="user" ${user.role==='user'?'selected':''}>User</option> 
           <option value="admin" ${user.role==='admin'?'selected':''}>Admin</option>
         </select></label>
         <label>Status<select id="m-status">
@@ -122,12 +114,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         city: document.getElementById('m-city').value,
         role: document.getElementById('m-role').value,
         status: document.getElementById('m-status').value,
-        cash: parseFloat(document.getElementById('m-cash').value) || 0 // NEW: Save cash
+        cash: parseFloat(document.getElementById('m-cash').value) || 0
       };
-
       document.getElementById('m-save').disabled = true;
       document.getElementById('m-save').textContent = 'Saving...';
-
       const { error } = await _supabase.from('profiles').update(updates).eq('id', user.id);
       
       if (error) {
@@ -135,9 +125,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('m-save').disabled = false;
         document.getElementById('m-save').textContent = 'Save Changes';
       } else {
-        modal.close();
-        await loadData();
-        renderUI();
+        modal.close(); await loadData(); renderUI();
       }
     };
   };
@@ -162,20 +150,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       const totalUsers = U.length;
       const pending = U.filter(u => u.appr === 'pending').length;
       const active = U.filter(u => u.appr === 'accepted').length;
-      const totalCash = U.reduce((sum, u) => sum + u.cash, 0); // NEW: Calculate total cash
-
+      const totalCash = U.reduce((sum, u) => sum + u.cash, 0);
       const topMovers = Object.entries(COINS).map(([id, c]) => ({ id, ...c })).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 4);
       const recentUsers = U.slice(0, 4);
       const recentActs = U.slice(0, 5).map(u => ({
-        time: u.joined,
-        text: `<b>${u.name}</b> submitted an application`,
+        time: u.joined, text: `<b>${u.name}</b> submitted an application`,
         badge: u.appr === 'pending' ? '<span class="pill pending">Pending</span>' : (u.appr === 'accepted' ? '<span class="pill active">Approved</span>' : '<span class="pill declined">Declined</span>')
       }));
 
       container.innerHTML = `
         <div class="grid">
           <div class="kpi"><span>Total Registered Users</span><b>${totalUsers}</b></div>
-          <div class="kpi"><span>Pending Approvals</span><b>${pending}</b></div>
+          <div class="kpi"><span>Pending Approvals</span><b>${pending}</b></div> 
           <div class="kpi"><span>Active Traders</span><b>${active}</b></div>
           <div class="kpi"><span>Total User Cash</span><b style="color:var(--lime)">${fm(totalCash)}</b></div>
         </div>
@@ -183,30 +169,16 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="card">
             <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Market Trends</h2><a href="#markets" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a></div>
             <div class="tw">
-              <table>
-                <tr><th>Coin</th><th>Price</th><th>24h Change</th></tr>
-                ${topMovers.map(c => `
-                  <tr>
-                    <td><b>${c.name}</b></td>
-                    <td>$${c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2})}</td>
-                    <td class="${c.change >= 0 ? 'up' : 'dn'}">${c.change >= 0 ? '▲' : '▼'} ${Math.abs(c.change).toFixed(2)}%</td>
-                  </tr>
-                `).join('')}
+              <table><tr><th>Coin</th><th>Price</th><th>24h Change</th></tr>
+                ${topMovers.map(c => `<tr><td><b>${c.name}</b></td><td>$${c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2})}</td><td class="${c.change >= 0 ? 'up' : 'dn'}">${c.change >= 0 ? '▲' : '▼'} ${Math.abs(c.change).toFixed(2)}%</td></tr>`).join('')}
               </table>
             </div>
           </div>
           <div class="card">
             <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Recent Users</h2><a href="#users" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a></div>
             <div class="tw">
-              <table>
-                <tr><th>Name</th><th>Balance</th><th>Status</th></tr>
-                ${recentUsers.map(u => `
-                  <tr>
-                    <td><b>${u.name}</b></td>
-                    <td>${fm(u.cash)}</td>
-                    <td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td>
-                  </tr>
-                `).join('')}
+              <table><tr><th>Name</th><th>Balance</th><th>Status</th></tr>
+                ${recentUsers.map(u => `<tr><td><b>${u.name}</b></td><td>${fm(u.cash)}</td><td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td></tr>`).join('')}
               </table>
             </div>
           </div>
@@ -214,12 +186,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="card">
           <h2>Recent Activity</h2>
           <ul class="plain" style="list-style:none;padding:0">
-            ${recentActs.map(a => `
-              <li style="padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
-                <div>${a.text} <span class="mut" style="display:block;font-size:0.8rem;margin-top:2px;">${new Date(a.time).toLocaleString()}</span></div>
-                <div>${a.badge}</div>
-              </li>
-            `).join('')}
+            ${recentActs.map(a => `<li style="padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center"><div>${a.text} <span class="mut" style="display:block;font-size:0.8rem;margin-top:2px;">${new Date(a.time).toLocaleString()}</span></div><div>${a.badge}</div></li>`).join('')}
           </ul>
         </div>
       `;
@@ -230,20 +197,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="card">
           <h2>Pending Applications (${pending.length})</h2>
           <div class="tw">
-            <table>
-              <tr><th>Name</th><th>Email</th><th>Date Joined</th><th>Actions</th></tr>
-              ${pending.length ? pending.map(u => `
-                <tr>
-                  <td><b>${u.name}</b></td>
-                  <td>${u.email}</td>
-                  <td>${new Date(u.joined).toLocaleDateString()}</td>
-                  <td>
-                    <button class="btn sm" onclick="decide('${u.id}', 'approved')">Approve</button>
-                    <button class="btn danger sm" onclick="decide('${u.id}', 'rejected')">Decline</button>
-                    <button class="btn ghost sm" onclick="openManageUser('${u.id}')">Manage</button>
-                  </td>
-                </tr>
-              `).join('') : '<tr><td colspan="4">No pending applications.</td></tr>'}
+            <table><tr><th>Name</th><th>Email</th><th>Date Joined</th><th>Actions</th></tr>
+              ${pending.length ? pending.map(u => `<tr><td><b>${u.name}</b></td><td>${u.email}</td><td>${new Date(u.joined).toLocaleDateString()}</td><td><button class="btn sm" onclick="decide('${u.id}', 'approved')">Approve</button><button class="btn danger sm" onclick="decide('${u.id}', 'rejected')">Decline</button><button class="btn ghost sm" onclick="openManageUser('${u.id}')">Manage</button></td></tr>`).join('') : '<tr><td colspan="4">No pending applications.</td></tr>'}
             </table>
           </div>
         </div>
@@ -253,18 +208,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="card">
           <h2>All Users (${U.length})</h2>
           <div class="tw">
-            <table>
-              <tr><th>Name</th><th>Email</th><th>Balance</th><th>Role</th><th>Status</th><th>Actions</th></tr>
-              ${U.length ? U.map(u => `
-                <tr>
-                  <td><b>${u.name}</b></td>
-                  <td>${u.email}</td>
-                  <td style="font-weight:bold;color:var(--lime)">${fm(u.cash)}</td>
-                  <td><span class="pill" style="border-color:#444">${u.role.toUpperCase()}</span></td>
-                  <td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td>
-                  <td><button class="btn sm" onclick="openManageUser('${u.id}')">Manage</button></td>
-                </tr>
-              `).join('') : '<tr><td colspan="6">No users found.</td></tr>'}
+            <table><tr><th>Name</th><th>Email</th><th>Balance</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+              ${U.length ? U.map(u => `<tr><td><b>${u.name}</b></td><td>${u.email}</td><td style="font-weight:bold;color:var(--lime)">${fm(u.cash)}</td><td><span class="pill" style="border-color:#444">${u.role.toUpperCase()}</span></td><td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td><td><button class="btn sm" onclick="openManageUser('${u.id}')">Manage</button></td></tr>`).join('') : '<tr><td colspan="6">No users found.</td></tr>'}
             </table>
           </div>
         </div>
@@ -272,50 +217,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (view === 'markets') {
       container.innerHTML = `
         <div class="card">
-          <div class="bar" style="margin-bottom:16px">
-            <h2 style="margin:0">Market Prices</h2>
-            <button class="btn ghost sm" onclick="refreshMarkets()">Refresh Prices</button>
-          </div>
+          <div class="bar" style="margin-bottom:16px"><h2 style="margin:0">Market Prices</h2><button class="btn ghost sm" onclick="refreshMarkets()">Refresh Prices</button></div>
           <div class="tw">
-            <table>
-              <tr><th>Coin</th><th>Symbol</th><th>Price (USD)</th><th>24h Change</th><th>Status</th></tr>
-              ${Object.entries(COINS).map(([id, c]) => `
-                <tr>
-                  <td><b>${c.name}</b></td>
-                  <td>${c.symbol}</td>
-                  <td>${c.price ? '$' + c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2}) : 'Loading...'}</td>
-                  <td class="${c.change >= 0 ? 'up' : 'dn'}">
-                    ${c.price ? (c.change >= 0 ? '▲' : '▼') + ' ' + Math.abs(c.change).toFixed(2) + '%' : '–'}
-                  </td>
-                  <td><span class="pill active">Tradable</span></td>
-                </tr>
-              `).join('')}
+            <table><tr><th>Coin</th><th>Symbol</th><th>Price (USD)</th><th>24h Change</th><th>Status</th></tr>
+              ${Object.entries(COINS).map(([id, c]) => `<tr><td><b>${c.name}</b></td><td>${c.symbol}</td><td>${c.price ? '$' + c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2}) : 'Loading...'}</td><td class="${c.change >= 0 ? 'up' : 'dn'}">${c.price ? (c.change >= 0 ? '▲' : '▼') + ' ' + Math.abs(c.change).toFixed(2) + '%' : '–'}</td><td><span class="pill active">Tradable</span></td></tr>`).join('')}
             </table>
           </div>
         </div>
       `;
+    } else if (view === 'settings') {
+      _supabase.from('platform_settings').select('*').eq('id', 1).single().then(({data: settings}) => {
+        container.innerHTML = `
+          <div class="card">
+            <h2>Platform Settings</h2>
+            <label>Deposit Crypto Wallet Address
+              <input type="text" id="wallet-address" value="${settings?.crypto_address || ''}" placeholder="Enter USDT/BTC wallet address">
+            </label>
+            <p class="mut">This address will be shown to users when they select the "Token" deposit method.</p>
+            <button class="btn" onclick="saveSettings()">Save Address</button>
+            <p id="settings-msg" class="mut" style="color:var(--lime)"></p>
+          </div>
+        `;
+      });
     } else {
       container.innerHTML = `<div class="card"><h2>This section is under construction.</h2></div>`;
     }
   }
 
-  // 7. Event Handlers
+  window.saveSettings = async () => {
+    const addr = document.getElementById('wallet-address').value;
+    const msg = document.getElementById('settings-msg');
+    msg.textContent = "Saving...";
+    const { error } = await _supabase.from('platform_settings').update({ crypto_address: addr }).eq('id', 1);
+    if (error) { msg.textContent = "Error: " + error.message; msg.style.color = "red"; } 
+    else { msg.textContent = "Address saved successfully!"; }
+  };
+
   window.decide = async (id, status) => {
     await _supabase.from('profiles').update({ status }).eq('id', id);
-    await loadData();
-    renderUI();
+    await loadData(); renderUI();
   };
 
   window.refreshMarkets = async () => {
     document.getElementById('view').innerHTML = '<div class="card"><p>Fetching live prices...</p></div>';
-    await fetchPrices();
-    renderUI();
+    await fetchPrices(); renderUI();
   };
 
   window.addEventListener('hashchange', renderUI);
-
-  // 8. Initialize
-  await loadData();
-  await fetchPrices(); 
-  renderUI();
+  await loadData(); await fetchPrices(); renderUI();
 });
