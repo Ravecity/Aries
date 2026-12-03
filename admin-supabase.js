@@ -21,6 +21,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     "usd-coin": { symbol: "USDC", name: "USD Coin", price: 0, change: 0 }
   };
 
+  // Helper for formatting money
+  const fm = (n) => "$" + Number(n || 0).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
   // 3. Fetch Live Prices
   async function fetchPrices() {
     try {
@@ -37,7 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch(e) { console.warn("Could not fetch prices"); }
   }
 
-  // 4. Fetch Real Users (including all editable fields)
+  // 4. Fetch Real Users
   async function loadData() {
     const { data: profiles, error } = await _supabase.from('profiles').select('*').order('created_at', { ascending: false });
     if (error) console.error(error);
@@ -56,19 +59,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         country: p.country || '',
         city: p.city || '',
         role: p.role || 'user',
-        rawStatus: p.status, // Keep original DB status
+        rawStatus: p.status,
+        cash: p.cash || 0, // NEW: Fetch the cash balance
         joined: new Date(p.created_at).getTime(),
         appr: uiStatus
       };
     });
   }
 
-  // 5. Manage User Modal
+  // 5. Manage User Modal (Includes Balance)
   window.openManageUser = (id) => {
     const user = U.find(u => u.id === id);
     if(!user) return;
 
-    // Create modal HTML dynamically
     const modal = document.createElement('dialog');
     modal.className = 'modal';
     modal.style.cssText = 'margin:auto;width:min(440px,92vw);border:1px solid var(--line);border-radius:24px;background:#0c2a23;color:var(--paper);padding:24px;';
@@ -76,6 +79,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       <h2 style="margin-top:0">Manage: ${user.name}</h2>
       <p class="mut" style="margin-bottom:20px">${user.email}</p>
       
+      <div style="background:rgba(255,255,255,0.05);padding:14px;border-radius:12px;margin-bottom:16px;">
+        <label style="margin:0">Account Balance (USD)
+          <input type="number" step="0.01" id="m-cash" value="${user.cash}" style="font-size:1.2rem;font-weight:bold;color:var(--lime);">
+        </label>
+      </div>
+
       <label>Display Name<input type="text" id="m-name" value="${user.name}"></label>
       <label>Phone<input type="text" id="m-phone" value="${user.phone}"></label>
       
@@ -105,7 +114,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.appendChild(modal);
     modal.showModal();
 
-    // Save handler
     document.getElementById('m-save').onclick = async () => {
       const updates = {
         display_name: document.getElementById('m-name').value,
@@ -113,7 +121,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         country: document.getElementById('m-country').value,
         city: document.getElementById('m-city').value,
         role: document.getElementById('m-role').value,
-        status: document.getElementById('m-status').value
+        status: document.getElementById('m-status').value,
+        cash: parseFloat(document.getElementById('m-cash').value) || 0 // NEW: Save cash
       };
 
       document.getElementById('m-save').disabled = true;
@@ -153,6 +162,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const totalUsers = U.length;
       const pending = U.filter(u => u.appr === 'pending').length;
       const active = U.filter(u => u.appr === 'accepted').length;
+      const totalCash = U.reduce((sum, u) => sum + u.cash, 0); // NEW: Calculate total cash
+
       const topMovers = Object.entries(COINS).map(([id, c]) => ({ id, ...c })).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 4);
       const recentUsers = U.slice(0, 4);
       const recentActs = U.slice(0, 5).map(u => ({
@@ -166,6 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="kpi"><span>Total Registered Users</span><b>${totalUsers}</b></div>
           <div class="kpi"><span>Pending Approvals</span><b>${pending}</b></div>
           <div class="kpi"><span>Active Traders</span><b>${active}</b></div>
+          <div class="kpi"><span>Total User Cash</span><b style="color:var(--lime)">${fm(totalCash)}</b></div>
         </div>
         <div class="two">
           <div class="card">
@@ -187,11 +199,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="bar" style="margin-bottom:12px"><h2 style="margin:0">Recent Users</h2><a href="#users" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a></div>
             <div class="tw">
               <table>
-                <tr><th>Name</th><th>Email</th><th>Status</th></tr>
+                <tr><th>Name</th><th>Balance</th><th>Status</th></tr>
                 ${recentUsers.map(u => `
                   <tr>
                     <td><b>${u.name}</b></td>
-                    <td>${u.email}</td>
+                    <td>${fm(u.cash)}</td>
                     <td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td>
                   </tr>
                 `).join('')}
@@ -242,18 +254,17 @@ document.addEventListener('DOMContentLoaded', async () => {
           <h2>All Users (${U.length})</h2>
           <div class="tw">
             <table>
-              <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Name</th><th>Email</th><th>Balance</th><th>Role</th><th>Status</th><th>Actions</th></tr>
               ${U.length ? U.map(u => `
                 <tr>
                   <td><b>${u.name}</b></td>
                   <td>${u.email}</td>
+                  <td style="font-weight:bold;color:var(--lime)">${fm(u.cash)}</td>
                   <td><span class="pill" style="border-color:#444">${u.role.toUpperCase()}</span></td>
                   <td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td>
-                  <td>
-                    <button class="btn sm" onclick="openManageUser('${u.id}')">Manage User</button>
-                  </td>
+                  <td><button class="btn sm" onclick="openManageUser('${u.id}')">Manage</button></td>
                 </tr>
-              `).join('') : '<tr><td colspan="5">No users found.</td></tr>'}
+              `).join('') : '<tr><td colspan="6">No users found.</td></tr>'}
             </table>
           </div>
         </div>
