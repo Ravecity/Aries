@@ -41,21 +41,24 @@ async function checkAuth() {
 
   console.log("User is approved! Loading dashboard...");
   
-  if(document.getElementById('uN')) document.getElementById('uN').textContent = profile.display_name;
-  
   // OVERRIDE LOCAL MOCK DATA WITH REAL SUPABASE DATA
   if (window.S) {
     window.S.cash = Number(profile.cash) || 0;
     window.S.start = Number(profile.cash) || 0; 
     
-    // Format holdings to match what the UI expects
+    // 1. Sync the real profile name and email to the local memory
+    window.S.profile = window.S.profile || {};
+    window.S.profile.name = profile.display_name || 'User';
+    window.S.profile.email = session.user.email || 'No email added';
+    
+    // 2. Format holdings to match what the UI expects
     const formattedHold = {};
     for (const [coin, qty] of Object.entries(profile.holdings || {})) {
-      if (qty > 0) formattedHold[coin] = { qty: Number(qty), avg: 0 }; // avg 0 until we implement average tracking
+      if (qty > 0) formattedHold[coin] = { qty: Number(qty), avg: 0 };
     }
     window.S.hold = formattedHold;
     
-    // Map database trades to the format the app expects
+    // 3. Map database trades to the format the app expects
     window.S.trades = (trades || []).map(t => ({
       t: new Date(t.created_at).getTime(),
       id: t.coin_id,
@@ -67,8 +70,12 @@ async function checkAuth() {
     
     window.S.flow = 0;
     
+    // 4. Trigger UI updates for both the dashboard and the profile tab
+    if (typeof window.prof === 'function') {
+      window.prof(); // Updates the name/email in the profile tab
+    }
     if (typeof window.render === 'function') {
-      window.render();
+      window.render(); // Updates the balances and charts
     }
   }
 }
