@@ -452,24 +452,42 @@ function openTrade(side,coin){
   location.hash="#portfolio";route();
   setTimeout(()=>{$("#tp").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});$("#tqy").focus({preventScroll:true})},60);
 }
-function place(){
+async function place(){
   const id=$("#tc").value,buy=SIDE==="buy",p=P[id],m=$("#tm"),now=Date.now(),sym=name(id)[1];
   m.className="";
   const q=Math.floor((parseFloat($("#tqy").value)||0)*1e8)/1e8;
+  
   if(!ok()||!p)return m.textContent="Live prices are unavailable, so trading is paused.";
   if(!(q>0))return m.textContent="Enter a quantity greater than zero.";
-  if(S.trades.filter(x=>now-x.t<6e4).length>=5)return m.textContent="You can place up to 5 trades a minute. Wait a moment and try again.";
-  const v=q*p,f=v*S.fee/100,h=S.hold[id];
-  if(buy){
-    if(v+f>S.cash+1e-9)return m.textContent=`Not enough play cash. This buy needs ${fm(v+f)} including the fee, and you have ${fm(S.cash)}.`;
-    S.cash-=v+f;const o=h||{qty:0,avg:0};S.hold[id]={qty:+(o.qty+q).toFixed(8),avg:(o.qty*o.avg+q*p)/(o.qty+q)};
-  }else{
-    if(!h||q>h.qty+1e-9)return m.textContent=`You only hold ${h?h.qty:0} ${sym}. Choose a smaller quantity.`;
-    S.cash+=v-f;h.qty=+(h.qty-q).toFixed(8);if(h.qty<=1e-8)delete S.hold[id];
+  
+  const v=q*p,f=v*S.fee/100;
+  if(buy && v+f>S.cash+1e-9) return m.textContent=`Not enough cash. Needs ${fm(v+f)}, you have ${fm(S.cash)}.`;
+  if(!buy && (!S.hold[id] || S.hold[id].qty < q)) return m.textContent=`You only hold ${S.hold[id]?.qty || 0} ${sym}.`;
+  
+  m.textContent = "Processing order...";
+  m.className = "";
+  
+  // Call the Supabase RPC function
+  const { error } = await _supabase.rpc('execute_trade', {
+    p_coin_id: id,
+    p_side: buy ? 'buy' : 'sell',
+    p_quantity: q,
+    p_price: p,
+    p_fee: f
+  });
+
+  if (error) {
+    m.textContent = "Trade failed: " + error.message;
+    return;
   }
-  S.trades.push({t:now,id,side:buy?"buy":"sell",qty:q,p,fee:f});snap();$("#tqy").value="";render();
-  m.className="good";m.textContent=`${buy?"Bought":"Sold"} ${q} ${sym} at ${fp(p)}. Fee ${fs(f)}.`;
+  
+  // Success! Refresh the page to pull the new database balance & holdings
+  m.className="good";
+  m.textContent=`Trade executed successfully!`;
+  setTimeout(() => window.location.reload(), 1000);
 }
+
+
 document.addEventListener("click",e=>{const b=e.target.closest("[data-side],[data-coin]");if(!b)return;openTrade(b.dataset.side||"buy",b.dataset.coin)});
 ["#tc","#tqy"].forEach(s=>$(s).addEventListener("input",tq));
 $("#tgo").onclick=place;$("#sB").onclick=()=>setSide(true);$("#sS").onclick=()=>setSide(false);

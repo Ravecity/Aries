@@ -8,7 +8,7 @@ async function checkAuth() {
 
   const { data: profile, error: profileError } = await _supabase
     .from('profiles')
-    .select('status, display_name, role, cash')
+    .select('status, display_name, role, cash, holdings')
     .eq('id', session.user.id)
     .single();
 
@@ -32,25 +32,39 @@ async function checkAuth() {
     return;
   }
 
+  // Fetch their real trade history
+  const { data: trades } = await _supabase
+    .from('trades')
+    .select('*')
+    .eq('user_id', session.user.id)
+    .order('created_at', { ascending: true });
+
   console.log("User is approved! Loading dashboard...");
   
-  // Update the UI name
   if(document.getElementById('uN')) document.getElementById('uN').textContent = profile.display_name;
   
   // OVERRIDE LOCAL MOCK DATA WITH REAL SUPABASE DATA
   if (window.S) {
     window.S.cash = Number(profile.cash) || 0;
-    window.S.start = Number(profile.cash) || 0; // Set starting balance to current balance for now
-    window.S.hold = {}; // Clear mock holdings
-    window.S.trades = []; // Clear mock trades
+    window.S.start = Number(profile.cash) || 0; 
+    window.S.hold = profile.holdings || {}; 
+    
+    // Map database trades to the format the app expects
+    window.S.trades = (trades || []).map(t => ({
+      t: new Date(t.created_at).getTime(),
+      id: t.coin_id,
+      side: t.side,
+      qty: t.quantity,
+      p: t.price,
+      fee: t.fee
+    }));
+    
     window.S.flow = 0;
     
-    // Trigger a re-render of the app UI with the new data
     if (typeof window.render === 'function') {
       window.render();
     }
   }
 }
 
-// Run when the page loads
 checkAuth();
