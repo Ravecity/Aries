@@ -146,7 +146,7 @@ footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wra
     <a class="logo" href="#top"><i></i>Aries Corp</a>
     <ul id="menu"><li><a href="#markets">Live markets</a></li><li><a href="login.html">Log in</a></li><li><a href="#features">What you get</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">Questions</a></li></ul>
     <button class="menu" aria-expanded="false" aria-controls="menu">Menu</button>
-    <a class="btn" href="app.html">Start practicing</a>
+    <a class="btn" href="login.html">Start Trading</a>
   </div>
 </nav>
 <div class="tick" aria-label="Live crypto prices"><div class="wrap" id="tickIn">Loading live prices…</div></div>
@@ -157,21 +157,21 @@ footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wra
       <h1>Learn crypto trading risk-free.</h1>
       <p class="lead">Buy and sell six popular coins at live prices. Track every trade, see what fees do to your results, and build confidence at your own pace.</p>
       <div class="row">
-        <a class="btn" href="app.html">Start Trading</a>
+        <a class="btn" href="login.html">Start Trading</a>
         <a class="btn ghost" href="#how">See how it works</a>
       </div>
-      <p class="fine">Free to use. No ID, no payment details. Your practice data stays in your browser.</p>
+      <p class="fine">Free to use. No hidden fees.</p>
     </div>
 
     <div class="stack">
       <div class="layer l1">
-        <div class="who"><span>John Doe</span><span class="tag">Live demo</span></div>
-        <div class="bal-l">Play-money balance</div>
+        <div class="who"><span>John Doe</span><span class="tag">Live Market</span></div>
+        <div class="bal-l">Account Balance</div>
         <div class="bal" id="dTot">$0.99</div>
-        <div class="pnl" id="dPl">Pick a coin and try a practice trade</div>
+        <div class="pnl" id="dPl">Pick a coin to trade</div>
         <label class="dsel"><span class="sr">Coin to trade</span><select id="dCoin"><option>Loading coins…</option></select></label>
         <div class="acts"><button id="dBuy" disabled>Buy $0.25</button><button id="dSell" disabled>Sell $0.25</button></div>
-        <p class="dmsg" id="dMsg" role="status">Trades use live prices and a 1.5% simulated fee. Nothing here is saved.</p>
+        <p class="dmsg" id="dMsg" role="status">Trades use live prices and a 1.5% fee.</p>
         <ul class="tx" id="dTx"></ul>
       </div>
       <div class="layer l2"><span>Cash</span><span id="dCash">$0.99</span></div>
@@ -232,7 +232,7 @@ footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wra
   <div class="wrap">
     <div class="cta">
       <h2>Your account is ready and waiting.</h2>
-      <a class="btn" href="app.html">Open your trading account</a>
+      <a class="btn" href="login.html">Open your trading account</a>
     </div>
   </div>
 </section>
@@ -240,7 +240,7 @@ footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wra
 <footer>
   <div class="wrap">
     <p>Aries Corp is an educational simulator. All balances, trades and fees are simulated with real funds and have no cash value. Nothing here is financial advice or an offer to buy or sell any asset. Names and figures shown in previews, including "John Doe", are made-up examples.</p>
-    <ul><li><a href="app.html">Trading Account</a></li><li><a href="login.html">Log in</a></li><li><a href="legal.html#terms">Terms</a></li><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#risk">Risk disclosure</a></li><li><a href="legal.html#ai">AI tutor disclaimer</a></li><li><a href="legal.html#contact">Contact</a></li></ul>
+    <ul><li><a href="login.html">Trading Account</a></li><li><a href="login.html">Log in</a></li><li><a href="legal.html#terms">Terms</a></li><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#risk">Risk disclosure</a></li><li><a href="legal.html#ai">AI tutor disclaimer</a></li><li><a href="legal.html#contact">Contact</a></li></ul>
   </div>
 </footer>
 <script>
@@ -262,7 +262,7 @@ function mk(){
 function paint(){
   const cv=Object.entries(hold).reduce((a,[id,q])=>a+q*(price(id)||0),0),t=cash+cv,d=t-START;
   $("#dCash").textContent=fm(cash);$("#dCoins").textContent=fm(cv);$("#dTot").textContent=fm(t);
-  $("#dPl").innerHTML=Math.abs(d)<5e-4?"Pick a coin and try a practice trade":`<span class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${fm(Math.abs(d),3)}</span> since you started`;
+  $("#dPl").innerHTML=Math.abs(d)<5e-4?"Pick a coin to trade":`<span class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${fm(Math.abs(d),3)}</span> since you started`;
   $("#dTx").innerHTML=tx.length?tx.slice(0,3).map(x=>`<li><span>${x.s} ${x.q} ${x.y}<em>Just now · fee ${fm(x.f,3)} (play)</em></span><span class="${x.s==="Bought"?"dn":"up"}">${x.s==="Bought"?"−":"+"}${fm(x.n)}</span></li>`).join(""):'<li><span>No trades yet<em>Your practice trades appear here</em></span><span></span></li>';
   $("#dBuy").disabled=$("#dSell").disabled=!live;
 }
