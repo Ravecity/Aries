@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
 
       <label>Display Name<input type="text" id="m-name" value="${user.name}"></label>
-      <label>Phone<input type="text" id="m-phone" value="${user.phone}"></label>
+      <label>Phone<input type="text" id="m-phone" value="${user.phone}"></label> 
       
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <label>Country<input type="text" id="m-country" value="${user.country}"></label>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <h2>Pending Applications (${pending.length})</h2>
           <div class="tw">
             <table><tr><th>Name</th><th>Email</th><th>Date Joined</th><th>Actions</th></tr>
-              ${pending.length ? pending.map(u => `<tr><td><b>${u.name}</b></td><td>${u.email}</td><td>${new Date(u.joined).toLocaleDateString()}</td><td><button class="btn sm" onclick="decide('${u.id}', 'approved')">Approve</button><button class="btn danger sm" onclick="decide('${u.id}', 'rejected')">Decline</button><button class="btn ghost sm" onclick="openManageUser('${u.id}')">Manage</button></td></tr>`).join('') : '<tr><td colspan="4">No pending applications.</td></tr>'}
+              ${pending.length ? pending.map(u => `<tr><td><b>${u.name}</b></td><td>${u.email}</td><td>${new Date(u.joined).toLocaleDateString()}</td><td><button class="btn sm" onclick="decide('${u.id}', 'approved')">Approve</button><button class="btn danger sm" onclick="decide('${u.id}', 'rejected')">Decline</button><button class="btn ghost sm" onclick="openManageUser('${u.id}')">Manage</button></td></tr>`).join('') : '<tr><td colspan="4">No pending applications.</td></tr>'} 
             </table>
           </div>
         </div>
@@ -226,16 +226,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
     } else if (view === 'settings') {
-      _supabase.from('platform_settings').select('*').eq('id', 1).single().then(({data: settings}) => {
+      container.innerHTML = `<div class="card"><p>Loading settings...</p></div>`;
+      _supabase.from('platform_settings').select('*').eq('id', 1).single().then(({data: settings, error}) => {
+        if (error) {
+          container.innerHTML = `<div class="card"><p style="color:red;">Error loading settings: ${error.message}</p></div>`;
+          return;
+        }
         container.innerHTML = `
           <div class="card">
             <h2>Platform Settings</h2>
             <label>Deposit Crypto Wallet Address
-              <input type="text" id="wallet-address" value="${settings?.crypto_address || ''}" placeholder="Enter USDT/BTC wallet address">
+              <input type="text" id="wallet-address" value="${settings?.crypto_address || ''}" placeholder="Enter USDT/BTC wallet address" style="font-family:monospace;">
             </label>
-            <p class="mut">This address will be shown to users when they select the "Token" deposit method.</p>
-            <button class="btn" onclick="saveSettings()">Save Address</button>
-            <p id="settings-msg" class="mut" style="color:var(--lime)"></p>
+            <p class="mut">This address will be shown to users when they select the "Crypto" deposit method.</p>
+            <button class="btn" onclick="saveSettings()" id="save-btn">Save Address</button>
+            <p id="settings-msg" class="mut" style="color:var(--lime);margin-top:12px;"></p>
           </div>
         `;
       });
@@ -247,10 +252,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.saveSettings = async () => {
     const addr = document.getElementById('wallet-address').value;
     const msg = document.getElementById('settings-msg');
+    const btn = document.getElementById('save-btn');
+    
     msg.textContent = "Saving...";
+    msg.style.color = "var(--muted)";
+    btn.disabled = true;
+    
     const { error } = await _supabase.from('platform_settings').update({ crypto_address: addr }).eq('id', 1);
-    if (error) { msg.textContent = "Error: " + error.message; msg.style.color = "red"; } 
-    else { msg.textContent = "Address saved successfully!"; }
+    
+    btn.disabled = false;
+    if (error) { 
+      msg.textContent = "Error: " + error.message; 
+      msg.style.color = "#ff6b69"; 
+    } else { 
+      msg.textContent = "Address saved successfully!"; 
+      msg.style.color = "var(--lime)"; 
+    }
   };
 
   window.decide = async (id, status) => {
