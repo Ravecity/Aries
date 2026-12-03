@@ -159,7 +159,29 @@ footer ul{list-style:none;margin:0;padding:0;display:flex;gap:10px 20px;flex-wra
     100% { transform: translateX(-50%); }
 }
 </style>
+
+<style>
+.ticker-scroll-container {
+    overflow: hidden;
+    width: 100%;
+    white-space: nowrap;
+    display: flex;
+}
+.ticker-scroll-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+}
+.ticker-scroll-track:hover {
+    animation-play-state: paused;
+}
+@keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+</style>
 </head>
+
 
 <body>
 <div class="sim">Trade crypto in a risk-free environment. Learn the markets without risking real capital.</div>
@@ -339,6 +361,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const divs = document.querySelectorAll('div, section, nav');
+    for (let el of divs) {
+        // Find the container that holds the BTC and ETH prices
+        if (el.textContent.includes('BTC $') && el.textContent.includes('ETH $')) {
+            // Prevent targeting the whole page
+            if (el.querySelector('h1, h2, header, footer')) continue;
+            // Skip if we already applied the animation
+            if (el.querySelector('.ticker-scroll-track')) return;
+
+            // Group all the current prices into a track
+            const track = document.createElement('div');
+            track.className = 'ticker-scroll-track';
+            
+            const children = Array.from(el.children);
+            children.forEach(child => track.appendChild(child));
+            
+            // Duplicate the track so it loops seamlessly
+            const clone = track.cloneNode(true);
+            
+            // Clear the original container and append both tracks
+            el.innerHTML = '';
+            el.classList.add('ticker-scroll-container');
+            el.appendChild(track);
+            el.appendChild(clone);
+            break;
+        }
+    }
+});
+</script>
 </body>
+
 
 </html>
