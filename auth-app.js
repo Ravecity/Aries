@@ -8,7 +8,7 @@ async function checkAuth() {
 
   const { data: profile, error: profileError } = await _supabase
     .from('profiles')
-    .select('status, display_name')
+    .select('status, display_name, role, cash')
     .eq('id', session.user.id)
     .single();
 
@@ -20,7 +20,6 @@ async function checkAuth() {
   }
 
   if (profile.status !== 'approved') {
-    // Hide the dashboard and show a holding screen
     document.body.innerHTML = `
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#161616;color:#FDFDFD;font-family:sans-serif;text-align:center;padding:20px;">
         <div style="background:#013F32;padding:40px;border-radius:24px;max-width:400px;border:1px solid #333;">
@@ -34,8 +33,23 @@ async function checkAuth() {
   }
 
   console.log("User is approved! Loading dashboard...");
-  // Optional: Update the UI name
+  
+  // Update the UI name
   if(document.getElementById('uN')) document.getElementById('uN').textContent = profile.display_name;
+  
+  // OVERRIDE LOCAL MOCK DATA WITH REAL SUPABASE DATA
+  if (window.S) {
+    window.S.cash = Number(profile.cash) || 0;
+    window.S.start = Number(profile.cash) || 0; // Set starting balance to current balance for now
+    window.S.hold = {}; // Clear mock holdings
+    window.S.trades = []; // Clear mock trades
+    window.S.flow = 0;
+    
+    // Trigger a re-render of the app UI with the new data
+    if (typeof window.render === 'function') {
+      window.render();
+    }
+  }
 }
 
 // Run when the page loads
