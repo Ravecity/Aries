@@ -13,22 +13,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 2. Global State
   let U = [];
   const COINS = {
-    bitcoin: { symbol: "BTC", name: "Bitcoin", price: 0 },
-    ethereum: { symbol: "ETH", name: "Ethereum", price: 0 },
-    binancecoin: { symbol: "BNB", name: "BNB", price: 0 },
-    solana: { symbol: "SOL", name: "Solana", price: 0 },
-    ripple: { symbol: "XRP", name: "XRP", price: 0 },
-    "usd-coin": { symbol: "USDC", name: "USD Coin", price: 0 }
+    bitcoin: { symbol: "BTC", name: "Bitcoin", price: 0, change: 0 },
+    ethereum: { symbol: "ETH", name: "Ethereum", price: 0, change: 0 },
+    binancecoin: { symbol: "BNB", name: "BNB", price: 0, change: 0 },
+    solana: { symbol: "SOL", name: "Solana", price: 0, change: 0 },
+    ripple: { symbol: "XRP", name: "XRP", price: 0, change: 0 },
+    "usd-coin": { symbol: "USDC", name: "USD Coin", price: 0, change: 0 }
   };
 
-  // 3. Fetch Live Prices from CoinGecko
+  // 3. Fetch Live Prices & 24h Change
   async function fetchPrices() {
     try {
-      const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + Object.keys(COINS).join(",") + "&vs_currencies=usd");
+      const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + Object.keys(COINS).join(",") + "&vs_currencies=usd&include_24hr_change=true");
       if (r.ok) {
         const data = await r.json();
         for (let id in data) {
-          if (COINS[id]) COINS[id].price = data[id].usd;
+          if (COINS[id]) {
+            COINS[id].price = data[id].usd;
+            COINS[id].change = data[id].usd_24h_change;
+          }
         }
       }
     } catch(e) {
@@ -36,7 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // 4. Fetch Real Users from Supabase
+  // 4. Fetch Real Users
   async function loadData() {
     const { data: profiles, error } = await _supabase.from('profiles').select('*').order('created_at', { ascending: false });
     if (error) console.error(error);
@@ -56,7 +59,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 5. Render the UI based on the URL hash
+  // 5. Render UI
   function renderUI() {
     const view = location.hash ? location.hash.slice(1) : 'overview';
     document.getElementById('title').textContent = view.charAt(0).toUpperCase() + view.slice(1);
@@ -73,8 +76,94 @@ document.addEventListener('DOMContentLoaded', async () => {
     const toggle = document.querySelector('.seg');
     if(toggle) toggle.style.display = 'none';
 
-    // Route Views
-    if (view === 'applications') {
+    if (view === 'overview') {
+      // Calculate Stats
+      const totalUsers = U.length;
+      const pending = U.filter(u => u.appr === 'pending').length;
+      const active = U.filter(u => u.appr === 'accepted').length;
+      
+      // Get Top Movers (sorted by absolute % change)
+      const topMovers = Object.entries(COINS)
+        .map(([id, c]) => ({ id, ...c }))
+        .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+        .slice(0, 4); // Top 4 movers
+
+      // Recent Users (top 4)
+      const recentUsers = U.slice(0, 4);
+
+      // Recent Activities (mix of user registrations)
+      const recentActs = U.slice(0, 5).map(u => ({
+        time: u.joined,
+        text: `<b>${u.name}</b> submitted an application`,
+        badge: u.appr === 'pending' ? '<span class="pill pending">Pending</span>' : (u.appr === 'accepted' ? '<span class="pill active">Approved</span>' : '<span class="pill declined">Declined</span>')
+      }));
+
+      container.innerHTML = `
+        <div class="grid">
+          <div class="kpi"><span>Total Registered Users</span><b>${totalUsers}</b></div>
+          <div class="kpi"><span>Pending Approvals</span><b>${pending}</b></div>
+          <div class="kpi"><span>Active Traders</span><b>${active}</b></div>
+        </div>
+
+        <div class="two">
+          <!-- MARKET TRENDS -->
+          <div class="card">
+            <div class="bar" style="margin-bottom:12px">
+              <h2 style="margin:0">Market Trends (Top Movers)</h2>
+              <a href="#markets" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a>
+            </div>
+            <div class="tw">
+              <table>
+                <tr><th>Coin</th><th>Price</th><th>24h Change</th></tr>
+                ${topMovers.map(c => `
+                  <tr>
+                    <td><b>${c.name}</b> (${c.symbol})</td>
+                    <td>$${c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2})}</td>
+                    <td class="${c.change >= 0 ? 'up' : 'dn'}">
+                      ${c.change >= 0 ? '▲' : '▼'} ${Math.abs(c.change).toFixed(2)}%
+                    </td>
+                  </tr>
+                `).join('')}
+              </table>
+            </div>
+          </div>
+
+          <!-- RECENT USERS -->
+          <div class="card">
+            <div class="bar" style="margin-bottom:12px">
+              <h2 style="margin:0">Recent Users</h2>
+              <a href="#users" style="font-size:0.85rem;color:var(--lime);text-decoration:none;">View All &rarr;</a>
+            </div>
+            <div class="tw">
+              <table>
+                <tr><th>Name</th><th>Email</th><th>Status</th></tr>
+                ${recentUsers.map(u => `
+                  <tr>
+                    <td><b>${u.name}</b></td>
+                    <td>${u.email}</td>
+                    <td><span class="pill ${u.appr}">${u.appr === 'accepted' ? 'Active' : u.appr}</span></td>
+                  </tr>
+                `).join('')}
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="card">
+          <h2>Recent Activity</h2>
+          <ul class="plain" style="list-style:none;padding:0">
+            ${recentActs.map(a => `
+              <li style="padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+                <div>${a.text} <span class="mut" style="display:block;font-size:0.8rem;margin-top:2px;">${new Date(a.time).toLocaleString()}</span></div>
+                <div>${a.badge}</div>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    } 
+    else if (view === 'applications') {
       const pending = U.filter(u => u.appr === 'pending');
       container.innerHTML = `
         <div class="card">
@@ -126,12 +215,15 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <div class="tw">
             <table>
-              <tr><th>Coin</th><th>Symbol</th><th>Price (USD)</th><th>Status</th></tr>
+              <tr><th>Coin</th><th>Symbol</th><th>Price (USD)</th><th>24h Change</th><th>Status</th></tr>
               ${Object.entries(COINS).map(([id, c]) => `
                 <tr>
                   <td><b>${c.name}</b></td>
                   <td>${c.symbol}</td>
                   <td>${c.price ? '$' + c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: c.price < 10 ? 4 : 2}) : 'Loading...'}</td>
+                  <td class="${c.change >= 0 ? 'up' : 'dn'}">
+                    ${c.price ? (c.change >= 0 ? '▲' : '▼') + ' ' + Math.abs(c.change).toFixed(2) + '%' : '–'}
+                  </td>
                   <td><span class="pill active">Tradable</span></td>
                 </tr>
               `).join('')}
@@ -140,18 +232,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
     } else {
-      // Overview Tab
-      container.innerHTML = `
-        <div class="grid">
-          <div class="kpi"><span>Total Registered Users</span><b>${U.length}</b></div>
-          <div class="kpi"><span>Pending Approvals</span><b>${U.filter(u => u.appr === 'pending').length}</b></div>
-          <div class="kpi"><span>Active Traders</span><b>${U.filter(u => u.appr === 'accepted').length}</b></div>
-        </div>
-        <div class="card">
-          <h2>Welcome to the Admin Console</h2>
-          <p class="mut">Select a tab on the left to manage applications, users, or view live market prices.</p>
-        </div>
-      `;
+      container.innerHTML = `<div class="card"><h2>This section is under construction.</h2></div>`;
     }
   }
 
@@ -172,6 +253,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 7. Initialize
   await loadData();
-  await fetchPrices(); // Fetch prices silently in the background
+  await fetchPrices(); 
   renderUI();
 });
